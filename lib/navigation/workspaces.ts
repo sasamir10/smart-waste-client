@@ -1,0 +1,116 @@
+import {
+  BarChart3,
+  CalendarDays,
+  CircleDollarSign,
+  ClipboardList,
+  CreditCard,
+  History,
+  LayoutDashboard,
+  MapPin,
+  PlusCircle,
+  Recycle,
+  Tags,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+export type WorkspaceRole = "admin" | "operator" | "customer";
+
+export type NavigationItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+};
+
+type WorkspaceConfig = {
+  label: string;
+  basePath: string;
+  items: readonly NavigationItem[];
+};
+
+export const workspaces: Record<WorkspaceRole, WorkspaceConfig> = {
+  admin: {
+    label: "Admin",
+    basePath: "/admin",
+    items: [
+      { label: "Overview", href: "/admin", icon: LayoutDashboard },
+      {
+        label: "Collection Requests",
+        href: "/admin/requests",
+        icon: ClipboardList,
+      },
+      { label: "Customers", href: "/admin/customers", icon: Users },
+      { label: "Operators", href: "/admin/operators", icon: UserCog },
+      { label: "Waste Categories", href: "/admin/categories", icon: Tags },
+      { label: "Pricing", href: "/admin/pricing", icon: CircleDollarSign },
+      { label: "Collection Areas", href: "/admin/areas", icon: MapPin },
+      {
+        label: "Recycling Centers",
+        href: "/admin/recycling-centers",
+        icon: Recycle,
+      },
+      { label: "Reports", href: "/admin/reports", icon: BarChart3 },
+    ],
+  },
+  operator: {
+    label: "Operator",
+    basePath: "/operator",
+    items: [
+      { label: "Overview", href: "/operator", icon: LayoutDashboard },
+      {
+        label: "Assigned Requests",
+        href: "/operator/requests",
+        icon: ClipboardList,
+      },
+      { label: "Schedule", href: "/operator/schedule", icon: CalendarDays },
+      { label: "Collection History", href: "/operator/history", icon: History },
+    ],
+  },
+  customer: {
+    label: "Customer",
+    basePath: "/customer",
+    items: [
+      { label: "Overview", href: "/customer", icon: LayoutDashboard },
+      {
+        label: "New Collection Request",
+        href: "/customer/request-pickup",
+        icon: PlusCircle,
+      },
+      { label: "My Requests", href: "/customer/requests", icon: ClipboardList },
+      {
+        label: "Payment History",
+        href: "/customer/payments",
+        icon: CreditCard,
+      },
+      {
+        label: "Recycling Summary",
+        href: "/customer/recycling",
+        icon: Recycle,
+      },
+    ],
+  },
+};
+
+export function getActiveNavigationItem(role: WorkspaceRole, pathname: string) {
+  const { basePath, items } = workspaces[role];
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return items.find(
+    (item) =>
+      path === item.href ||
+      (item.href !== basePath && path.startsWith(item.href + "/")),
+  );
+}
+
+export function getWorkspaceSections(role: WorkspaceRole) {
+  const { basePath, items } = workspaces[role];
+  return items
+    .filter((item) => item.href !== basePath)
+    .map((item) => ({ section: item.href.slice(basePath.length + 1) }));
+}
+
+export function getWorkspaceSection(role: WorkspaceRole, section?: string) {
+  const { basePath, items } = workspaces[role];
+  const href = section ? `${basePath}/${section}` : basePath;
+  return items.find((item) => item.href === href);
+}

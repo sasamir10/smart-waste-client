@@ -1,18 +1,41 @@
-import { Leaf } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  ClipboardList,
+  Leaf,
+  Settings2,
+  UserRound,
+} from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatusBadge } from "@/components/shared/status-badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { workspaces, type WorkspaceRole } from "@/lib/navigation/workspaces";
 
-const swatches = [
-  { label: "Primary", color: "bg-primary" },
-  { label: "Secondary", color: "bg-secondary" },
-  { label: "Surface", color: "bg-card" },
-  { label: "Muted", color: "bg-muted" },
-];
+const entries = [
+  {
+    role: "admin",
+    icon: Settings2,
+    description: "Platform management and reporting.",
+  },
+  {
+    role: "operator",
+    icon: ClipboardList,
+    description: "Assigned collections and schedules.",
+  },
+  {
+    role: "customer",
+    icon: UserRound,
+    description: "Pickup requests and collection history.",
+  },
+] satisfies {
+  role: WorkspaceRole;
+  icon: typeof Settings2;
+  description: string;
+}[];
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col justify-center gap-8 px-5 py-12 sm:px-8 lg:px-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center gap-8 px-5 py-12 sm:px-8 lg:px-12">
       <div className="flex items-center gap-3">
         <span
           className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"
@@ -26,37 +49,50 @@ export default function HomePage() {
       </div>
       <PageHeader
         title="Smart Waste Platform"
-        description="A shared interface foundation for collection and recycling workflows."
+        description="Explore the workspace layouts in this development preview. These links do not sign you in."
       />
-      <Card className="gap-5 border shadow-card">
-        <CardHeader>
-          <h2 className="text-section-title font-semibold">Design tokens</h2>
-          <p className="text-sm text-muted-foreground">
-            A preview of the interface palette and feedback states.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {swatches.map(({ label, color }) => (
-              <div key={label} className="space-y-2">
-                <div
-                  aria-hidden="true"
-                  className={`h-12 rounded-lg border ${color}`}
-                />
-                <p className="text-xs font-medium text-muted-foreground">
-                  {label}
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2" aria-label="Feedback states">
-            <StatusBadge tone="success">Success</StatusBadge>
-            <StatusBadge tone="warning">Warning</StatusBadge>
-            <StatusBadge tone="destructive">Destructive</StatusBadge>
-            <StatusBadge tone="info">Information</StatusBadge>
-          </div>
-        </CardContent>
-      </Card>
+      <section aria-labelledby="workspace-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2
+            id="workspace-heading"
+            className="text-section-title font-semibold"
+          >
+            Workspace previews
+          </h2>
+          <Badge variant="secondary">Development</Badge>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {entries.map(({ role, icon: Icon, description }) => (
+            <Link
+              key={role}
+              href={workspaces[role].basePath}
+              className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              <Card className="h-full border shadow-card transition-colors hover:border-primary/50">
+                <CardContent className="flex h-full flex-col gap-4">
+                  <div className="flex items-center justify-between">
+                    <span className="flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <ArrowUpRight
+                      className="size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-semibold">
+                      {workspaces[role].label} Workspace
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {description}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
