@@ -3,16 +3,16 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-    title: "Smart Waste Platform",
-    description: "Smart Waste Collection & Recycling Platform",
+  title: "Smart Waste Platform",
+  description: "Smart Waste Collection & Recycling Platform",
 };
 
 export default function RootLayout({
-    children,
+  children,
 }: Readonly<{ children: ReactNode }>) {
-    return (
-        <html lang="en">
-            <body>{children}</body>
-        </html>
-    );
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
 }
