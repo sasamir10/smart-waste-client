@@ -71,15 +71,27 @@ export function PublicNavigation() {
       <Link className="text-sm font-medium text-primary" href={dashboard}>
         Dashboard
       </Link>
-      <Link
-        className="text-sm text-muted-foreground hover:text-foreground"
-        href={profile?.role === "CUSTOMER" ? "/dashboard/profile" : "/profile"}
-      >
-        Profile
-      </Link>
-      <Button variant="outline" onClick={signOut}>
-        Sign out
-      </Button>
+      <details className="relative">
+        <summary className="cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium">
+          {session.user.name || "Account"}
+        </summary>
+        <div className="z-10 mt-2 w-56 space-y-2 rounded-xl border bg-card p-3 shadow-raised lg:absolute lg:right-0">
+          <p className="break-words text-xs text-muted-foreground">
+            {session.user.email}
+          </p>
+          <Link
+            className="block text-sm text-primary underline"
+            href={
+              profile?.role === "CUSTOMER" ? "/dashboard/profile" : "/profile"
+            }
+          >
+            Profile
+          </Link>
+          <Button variant="outline" onClick={signOut}>
+            Sign out
+          </Button>
+        </div>
+      </details>
     </>
   ) : (
     <>

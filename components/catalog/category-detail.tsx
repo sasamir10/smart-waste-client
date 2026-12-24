@@ -2,32 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { getCategory, type Category } from "@/lib/api/categories";
+import { useCallback } from "react";
+import { getCategory } from "@/lib/api/categories";
 import { LoadingState } from "@/components/shared/loading-state";
 import { EmptyState } from "@/components/shared/empty-state";
+import { useResource } from "@/components/shared/use-resource";
+import { Button } from "@/components/ui/button";
 
 export function CategoryDetail({ id }: { id: string }) {
-  const [category, setCategory] = useState<Category | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    getCategory(id, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setCategory(data);
-      })
-      .catch((reason: unknown) => {
-        if (!controller.signal.aborted)
-          setError(
-            reason instanceof Error
-              ? reason.message
-              : "Category could not be loaded.",
-          );
-      });
-    return () => controller.abort();
-  }, [id]);
+  const load = useCallback(
+    (signal: AbortSignal) => getCategory(id, signal),
+    [id],
+  );
+  const { data: category, error, loading, retry } = useResource(load);
+  if (loading) return <LoadingState label="Loading category" />;
   if (error)
-    return <EmptyState title="Category unavailable" description={error} />;
+    return (
+      <div className="space-y-3">
+        <EmptyState title="Category unavailable" description={error} />
+        <Button variant="outline" onClick={retry}>
+          Try again
+        </Button>
+      </div>
+    );
   if (!category) return <LoadingState label="Loading category" />;
   return (
     <article className="space-y-4">

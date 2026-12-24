@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useCategoryPage } from "@/components/catalog/use-category-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -20,6 +20,12 @@ import {
   type CollectionRequest,
 } from "@/lib/api/customer";
 import type { Category } from "@/lib/api/categories";
+import {
+  pendingSubmission,
+  serverSubmissionSnapshot,
+  setPendingSubmission,
+  subscribeToSubmissionGuard,
+} from "@/lib/submission-guard";
 import {
   dhakaDate,
   pickupSlots,
@@ -45,7 +51,11 @@ export function PickupDraft() {
   const [errors, setErrors] = useState<string[]>([]);
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [uncertain, setUncertain] = useState(false);
+  const pending = useSyncExternalStore(
+    subscribeToSubmissionGuard,
+    pendingSubmission,
+    serverSubmissionSnapshot,
+  );
   const [created, setCreated] = useState<CollectionRequest | null>(null);
   const submitting = useRef(false);
   const items = Object.values(selected);
@@ -108,10 +118,18 @@ export function PickupDraft() {
       !review ||
       !area ||
       estimate === null ||
-      uncertain
+      pendingSubmission()
     )
       return;
+    if (!validPickupDate(date, new Date())) {
+      setErrors([
+        "The pickup date has passed. Choose today or a later date in Asia/Dhaka.",
+      ]);
+      setReview(false);
+      return;
+    }
     submitting.current = true;
+    setPendingSubmission(true);
     setBusy(true);
     setErrors([]);
     try {
@@ -130,6 +148,7 @@ export function PickupDraft() {
           ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
         },
       });
+      setPendingSubmission(false);
       setCreated(result);
     } catch (reason) {
       if (
@@ -138,11 +157,13 @@ export function PickupDraft() {
         reason.kind === "invalid-response" ||
         (reason.status ?? 0) >= 500
       ) {
-        setUncertain(true);
         setErrors([
           "The result could not be confirmed. Check your request history before submitting again.",
         ]);
-      } else setErrors([reason.message]);
+      } else {
+        setPendingSubmission(false);
+        setErrors([reason.message]);
+      }
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -173,14 +194,31 @@ export function PickupDraft() {
               <li key={message}>{message}</li>
             ))}
           </ul>
-          {uncertain && (
+        </Alert>
+      )}
+      {pending && !busy && (
+        <Alert>
+          <div className="space-y-3">
+            <p role="alert">
+              A previous submission could not be confirmed. Check your request
+              history before submitting again.
+            </p>
             <Link
-              className="font-medium text-primary underline"
+              className="block font-medium text-primary underline"
               href="/dashboard/requests"
             >
               Check request history
             </Link>
-          )}
+            <Button
+              variant="outline"
+              onClick={() => {
+                setPendingSubmission(false);
+                setErrors([]);
+              }}
+            >
+              I checked history, allow a new submission
+            </Button>
+          </div>
         </Alert>
       )}
       {review ? (
@@ -231,7 +269,7 @@ export function PickupDraft() {
               >
                 Edit details
               </Button>
-              <Button disabled={busy || uncertain} onClick={submit}>
+              <Button disabled={busy || pending} onClick={submit}>
                 {busy ? "Submitting…" : "Submit request"}
               </Button>
             </div>
