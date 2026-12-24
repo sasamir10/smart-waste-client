@@ -1,19 +1,29 @@
-import { WorkspacePlaceholder } from "@/components/shared/workspace-placeholder";
-import { WorkflowUnavailable } from "@/components/requests/workflow-unavailable";
+import { notFound } from "next/navigation";
+import { AssignedRequests } from "@/components/operator/request-list";
 import { getWorkspaceSections } from "@/lib/navigation/workspaces";
 
 export const dynamicParams = false;
-
 export function generateStaticParams() {
   return getWorkspaceSections("operator");
 }
-
-export default async function WorkspaceSection({
+export default async function OperatorSection({
   params,
 }: {
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
-  if (section === "requests") return <WorkflowUnavailable title="Assigned requests" description="View assigned collection work." />;
-  return <WorkspacePlaceholder role="operator" section={section} />;
+  if (section === "requests") return <AssignedRequests key="requests" />;
+  if (section === "schedule")
+    return (
+      <AssignedRequests key="schedule" initialStatus="SCHEDULED" title="Scheduled pickups" />
+    );
+  if (section === "history")
+    return (
+      <AssignedRequests
+        key="history"
+        initialStatus="COMPLETED"
+        title="Completed collections"
+      />
+    );
+  notFound();
 }

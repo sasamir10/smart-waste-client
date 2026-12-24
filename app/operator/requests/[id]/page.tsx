@@ -1,5 +1,10 @@
-import { WorkflowUnavailable } from "@/components/requests/workflow-unavailable";
+import { OperatorRequestDetail } from "@/components/operator/request-detail";
 
-export default function OperatorRequestDetailPage() {
-  return <WorkflowUnavailable title="Assigned request details" description="Review pickup and collection information." />;
+export default async function OperatorRequestPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <OperatorRequestDetail id={id} />;
 }

@@ -1,5 +1,5 @@
-import { WorkflowUnavailable } from "@/components/requests/workflow-unavailable";
+import { OperatorDashboard } from "@/components/operator/dashboard";
 
 export default function OperatorDashboardPage() {
-  return <WorkflowUnavailable title="Operator dashboard" description="Your collection schedule and assigned work." />;
+  return <OperatorDashboard />;
 }
