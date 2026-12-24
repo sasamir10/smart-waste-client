@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { z } from "zod";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useCategoryPage } from "@/components/catalog/use-category-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -12,6 +12,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/lib/api/client";
+import {
+  createRequest,
+  getAreas,
+  type Area,
+  type CollectionRequest,
+} from "@/lib/api/customer";
 import type { Category } from "@/lib/api/categories";
 import {
   dhakaDate,
@@ -21,293 +28,426 @@ import {
   type PickupSlot,
 } from "@/lib/pickup-draft";
 
-type Selection = { category: Category; kg: string };
-const weight = /^\d+\.\d{3}$/;
-const draftSchema = z.object({
-  address: z.string().trim().min(1, "Enter a pickup address."),
-  city: z.string().trim().min(1, "Enter the city or area."),
-  date: z
-    .string()
-    .refine(
-      (value) => validPickupDate(value, new Date()),
-      "Choose a valid date on or after today in Dhaka.",
-    ),
-  slot: z.enum(["MORNING", "AFTERNOON", "EVENING"]),
-});
+type Selection = { category: Category; kg: string; description: string };
 
 export function PickupDraft() {
   const [page, setPage] = useState(1);
   const { data, error, loading, retry } = useCategoryPage(page, "");
+  const [areas, setAreas] = useState<Area[] | null>(null);
+  const [areaError, setAreaError] = useState("");
+  const [areaRevision, setAreaRevision] = useState(0);
   const [selected, setSelected] = useState<Record<string, Selection>>({});
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
+  const [areaId, setAreaId] = useState("");
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState<PickupSlot>("MORNING");
   const [instructions, setInstructions] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<string[]>([]);
   const [review, setReview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [uncertain, setUncertain] = useState(false);
+  const [created, setCreated] = useState<CollectionRequest | null>(null);
+  const submitting = useRef(false);
   const items = Object.values(selected);
+  const area = areas?.find((item) => item.id === areaId);
   const estimate =
-    items.length && items.every(({ kg }) => weight.test(kg))
+    items.length && items.every((item) => /^\d+\.\d{3}$/.test(item.kg))
       ? previewEstimate(
-          items.map(({ category, kg }) => ({ kg, price: category.pricePerKg })),
+          items.map((item) => ({
+            kg: item.kg,
+            price: item.category.pricePerKg,
+          })),
         )
       : null;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getAreas(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setAreas(result);
+          setAreaError("");
+        }
+      })
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted)
+          setAreaError(
+            reason instanceof Error
+              ? reason.message
+              : "Areas could not be loaded.",
+          );
+      });
+    return () => controller.abort();
+  }, [areaRevision]);
 
   function toggle(category: Category) {
     setReview(false);
     setSelected((current) => {
       const next = { ...current };
       if (next[category.id]) delete next[category.id];
-      else next[category.id] = { category, kg: "" };
+      else next[category.id] = { category, kg: "", description: "" };
       return next;
     });
   }
   function reviewDraft() {
-    const result = draftSchema.safeParse({ address, city, date, slot });
-    const next: Record<string, string> = {};
-    if (!result.success)
-      for (const issue of result.error.issues)
-        next[String(issue.path[0])] ??= issue.message;
+    const next: string[] = [];
     if (!items.length || estimate === null)
-      next.weights =
-        "Select at least one category and enter positive weights with three decimal places.";
+      next.push(
+        "Select a category and enter positive weights with three decimal places.",
+      );
+    if (!address.trim()) next.push("Enter a pickup address.");
+    if (!area) next.push("Select an active service area.");
+    if (!validPickupDate(date, new Date()))
+      next.push("Choose today or a later date in Asia/Dhaka.");
     setErrors(next);
-    setReview(Object.keys(next).length === 0);
+    setReview(next.length === 0);
   }
+  async function submit() {
+    if (
+      submitting.current ||
+      !review ||
+      !area ||
+      estimate === null ||
+      uncertain
+    )
+      return;
+    submitting.current = true;
+    setBusy(true);
+    setErrors([]);
+    try {
+      const result = await createRequest({
+        categories: items.map(({ category, kg, description }) => ({
+          categoryId: category.id,
+          estimatedKg: kg,
+          ...(description.trim() ? { description: description.trim() } : {}),
+        })),
+        areaId,
+        pickup: {
+          address: address.trim(),
+          cityOrArea: area.cityOrDistrict,
+          preferredDate: date,
+          preferredSlot: slot,
+          ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
+        },
+      });
+      setCreated(result);
+    } catch (reason) {
+      if (
+        !(reason instanceof ApiError) ||
+        reason.kind === "network" ||
+        reason.kind === "invalid-response" ||
+        (reason.status ?? 0) >= 500
+      ) {
+        setUncertain(true);
+        setErrors([
+          "The result could not be confirmed. Check your request history before submitting again.",
+        ]);
+      } else setErrors([reason.message]);
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
+  }
+  if (created)
+    return (
+      <div className="space-y-4">
+        <PageHeader
+          title="Request submitted"
+          description={`Request ${created.requestNumber} has been recorded.`}
+        />
+        <Button render={<Link href={`/dashboard/requests/${created.id}`} />}>
+          View request
+        </Button>
+      </div>
+    );
   return (
     <div className="space-y-6">
       <PageHeader
-        title="New collection request"
-        description="Prepare a pickup draft using the current public catalog."
+        title="Request waste pickup"
+        description="Choose materials, add pickup details and review your estimate."
       />
-      <Alert>
-        <p>
-          Request submission and collection area selection are unavailable until
-          the protected services are connected.
-        </p>
-      </Alert>
-      <form
-        className="space-y-6"
-        onSubmit={(event) => {
-          event.preventDefault();
-          reviewDraft();
-        }}
-      >
-        <Card>
-          <CardContent className="space-y-4 pt-4">
-            <h2 className="text-section-title font-semibold">
-              Choose waste categories
-            </h2>
-            {loading ? (
-              <LoadingState label="Loading categories" />
-            ) : error ? (
-              <div className="space-y-2">
-                <p role="alert">{error}</p>
-                <Button type="button" variant="outline" onClick={retry}>
-                  Try again
-                </Button>
-              </div>
-            ) : !data?.data.length ? (
-              <EmptyState title="No active categories" />
-            ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
-                {data.data.map((category) => (
-                  <label
-                    key={category.id}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg border p-3"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={!!selected[category.id]}
-                      onChange={() => toggle(category)}
-                    />
-                    <span className="text-sm">
-                      {category.name} · BDT {category.pricePerKg}/kg
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
-            {data && data.meta.totalPages > 1 && (
-              <div className="flex items-center gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous
-                </Button>
-                <span className="text-sm">
-                  Page {page} of {data.meta.totalPages}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={page >= data.meta.totalPages}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-            {items.map(({ category, kg }) => (
-              <div
-                key={category.id}
-                className="grid items-end gap-2 sm:grid-cols-[1fr_1fr_auto]"
-              >
-                <Label htmlFor={"kg-" + category.id}>
-                  {category.name} weight (kg)
-                </Label>
-                <Input
-                  id={"kg-" + category.id}
-                  inputMode="decimal"
-                  placeholder="0.000"
-                  value={kg}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setReview(false);
-                    setSelected((current) => ({
-                      ...current,
-                      [category.id]: { category, kg: value },
-                    }));
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => toggle(category)}
-                >
-                  Remove
-                </Button>
-              </div>
+      {errors.length > 0 && (
+        <Alert>
+          <ul role="alert" className="list-disc pl-5">
+            {errors.map((message) => (
+              <li key={message}>{message}</li>
             ))}
-            {errors.weights && (
-              <p className="text-sm text-destructive" role="alert">
-                {errors.weights}
-              </p>
-            )}
-            <p className="font-medium">
-              Estimated total{" "}
-              {estimate === null || !items.length ? "—" : "BDT " + estimate}
-            </p>
+          </ul>
+          {uncertain && (
+            <Link
+              className="font-medium text-primary underline"
+              href="/dashboard/requests"
+            >
+              Check request history
+            </Link>
+          )}
+        </Alert>
+      )}
+      {review ? (
+        <Card>
+          <CardContent className="space-y-5 pt-5">
+            <h2 className="text-xl font-semibold">Review request</h2>
+            <div className="space-y-3">
+              {items.map(({ category, kg, description }) => (
+                <div
+                  key={category.id}
+                  className="flex flex-wrap justify-between gap-2 border-b pb-3"
+                >
+                  <div>
+                    <p className="font-medium">{category.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {kg} kg · BDT {category.pricePerKg} / kg
+                    </p>
+                    {description && <p className="text-sm">{description}</p>}
+                  </div>
+                  <span className="text-sm">
+                    BDT {previewEstimate([{ kg, price: category.pricePerKg }])}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="font-semibold">Estimated total · BDT {estimate}</p>
             <p className="text-sm text-muted-foreground">
-              The backend will calculate the authoritative estimate when
-              submission is available.
+              Line amounts are displayed to two decimals. The total is rounded
+              once.
             </p>
+            <div className="space-y-1 text-sm">
+              <p>
+                {address} · {area?.name}, {area?.cityOrDistrict}
+              </p>
+              <p>
+                {date} · {slot} {pickupSlots[slot]} (Asia/Dhaka)
+              </p>
+              {instructions && <p>{instructions}</p>}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  setReview(false);
+                  setErrors([]);
+                }}
+              >
+                Edit details
+              </Button>
+              <Button disabled={busy || uncertain} onClick={submit}>
+                {busy ? "Submitting…" : "Submit request"}
+              </Button>
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="space-y-4 pt-4">
-            <h2 className="text-section-title font-semibold">Pickup details</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+      ) : (
+        <form
+          className="space-y-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            reviewDraft();
+          }}
+        >
+          <Card>
+            <CardContent className="space-y-4 pt-5">
+              <h2 className="text-xl font-semibold">Waste categories</h2>
+              {loading ? (
+                <LoadingState label="Loading categories" />
+              ) : error ? (
+                <Alert>
+                  <p role="alert">{error}</p>
+                  <Button variant="outline" onClick={retry} type="button">
+                    Try again
+                  </Button>
+                </Alert>
+              ) : !data?.data.length ? (
+                <EmptyState title="No active categories" />
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {data.data.map((category) => (
+                    <label
+                      key={category.id}
+                      className="flex items-start gap-3 rounded-xl border p-3"
+                    >
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={!!selected[category.id]}
+                        onChange={() => toggle(category)}
+                      />
+                      <span>
+                        <span className="block font-medium">
+                          {category.name}
+                        </span>
+                        <span className="block text-sm text-muted-foreground">
+                          {category.description}
+                        </span>
+                        <span className="text-sm">
+                          BDT {category.pricePerKg} / kg
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {data && data.meta.totalPages > 1 && (
+                <div className="flex items-center gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={page <= 1}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    Previous
+                  </Button>
+                  <span className="text-sm">
+                    Page {page} of {data.meta.totalPages}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={page >= data.meta.totalPages}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              )}
+              {items.map(({ category, kg, description }) => (
+                <div
+                  key={category.id}
+                  className="space-y-3 rounded-xl bg-muted p-4"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-semibold">{category.name}</h3>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => toggle(category)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                  <Label htmlFor={"kg-" + category.id}>Estimated kg</Label>
+                  <Input
+                    id={"kg-" + category.id}
+                    inputMode="decimal"
+                    placeholder="1.250"
+                    value={kg}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setSelected((current) => ({
+                        ...current,
+                        [category.id]: { ...current[category.id], kg: value },
+                      }));
+                    }}
+                  />
+                  <Label htmlFor={"description-" + category.id}>
+                    Description (optional)
+                  </Label>
+                  <Textarea
+                    id={"description-" + category.id}
+                    value={description}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setSelected((current) => ({
+                        ...current,
+                        [category.id]: {
+                          ...current[category.id],
+                          description: value,
+                        },
+                      }));
+                    }}
+                  />
+                </div>
+              ))}
+              <p className="font-medium">
+                Estimated total · {estimate === null ? "—" : "BDT " + estimate}
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="space-y-4 pt-5">
+              <h2 className="text-xl font-semibold">Pickup details</h2>
               <div className="space-y-2">
-                <Label htmlFor="pickup-address">Address</Label>
+                <Label htmlFor="pickup-address">Pickup address</Label>
                 <Input
                   id="pickup-address"
                   value={address}
-                  onChange={(e) => {
-                    setAddress(e.target.value);
-                    setReview(false);
-                  }}
-                  aria-invalid={!!errors.address}
+                  onChange={(e) => setAddress(e.target.value)}
                 />
-                {errors.address && (
-                  <p className="text-sm text-destructive">{errors.address}</p>
-                )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="pickup-city">City or area</Label>
-                <Input
-                  id="pickup-city"
-                  value={city}
-                  onChange={(e) => {
-                    setCity(e.target.value);
-                    setReview(false);
-                  }}
-                  aria-invalid={!!errors.city}
-                />
-                {errors.city && (
-                  <p className="text-sm text-destructive">{errors.city}</p>
+                <Label htmlFor="pickup-area">Service area</Label>
+                {areaError ? (
+                  <div role="alert">
+                    <p>{areaError}</p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setAreaRevision((n) => n + 1)}
+                    >
+                      Retry areas
+                    </Button>
+                  </div>
+                ) : !areas ? (
+                  <LoadingState label="Loading service areas" />
+                ) : !areas.length ? (
+                  <p>No active service areas are available.</p>
+                ) : (
+                  <select
+                    id="pickup-area"
+                    className="h-9 w-full rounded-lg border bg-background px-3"
+                    value={areaId}
+                    onChange={(e) => setAreaId(e.target.value)}
+                  >
+                    <option value="">Choose a service area</option>
+                    {areas.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}, {item.cityOrDistrict}
+                      </option>
+                    ))}
+                  </select>
                 )}
               </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="pickup-date">Date in Asia/Dhaka</Label>
+                  <Input
+                    id="pickup-date"
+                    type="date"
+                    min={dhakaDate(new Date())}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="pickup-slot">Time slot</Label>
+                  <select
+                    id="pickup-slot"
+                    className="h-9 w-full rounded-lg border bg-background px-3"
+                    value={slot}
+                    onChange={(e) => setSlot(e.target.value as PickupSlot)}
+                  >
+                    {Object.entries(pickupSlots).map(([key, value]) => (
+                      <option key={key} value={key}>
+                        {key} {value}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
               <div className="space-y-2">
-                <Label htmlFor="pickup-date">Date in Asia/Dhaka</Label>
-                <Input
-                  id="pickup-date"
-                  type="date"
-                  min={dhakaDate(new Date())}
-                  value={date}
-                  onChange={(e) => {
-                    setDate(e.target.value);
-                    setReview(false);
-                  }}
-                  aria-invalid={!!errors.date}
+                <Label htmlFor="pickup-instructions">
+                  Instructions (optional)
+                </Label>
+                <Textarea
+                  id="pickup-instructions"
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
                 />
-                {errors.date && (
-                  <p className="text-sm text-destructive">{errors.date}</p>
-                )}
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="pickup-slot">Time slot</Label>
-                <select
-                  id="pickup-slot"
-                  className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
-                  value={slot}
-                  onChange={(e) => {
-                    setSlot(e.target.value as PickupSlot);
-                    setReview(false);
-                  }}
-                >
-                  {Object.entries(pickupSlots).map(([key, time]) => (
-                    <option key={key} value={key}>
-                      {key} {time}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="pickup-instructions">
-                Instructions (optional)
-              </Label>
-              <Textarea
-                id="pickup-instructions"
-                value={instructions}
-                onChange={(e) => {
-                  setInstructions(e.target.value);
-                  setReview(false);
-                }}
-              />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Collection area selection will be available with the protected
-              request service.
-            </p>
-          </CardContent>
-        </Card>
-        <Button type="submit">Review draft</Button>
-      </form>
-      {review && (
-        <Card>
-          <CardContent className="space-y-2 pt-4" role="status">
-            <h2 className="text-section-title font-semibold">Draft review</h2>
-            <p>
-              {items
-                .map(({ category, kg }) => category.name + " " + kg + " kg")
-                .join(", ")}
-            </p>
-            <p>
-              {address}, {city} · {date} · {slot} {pickupSlots[slot]}
-            </p>
-            {instructions && <p>{instructions}</p>}
-            <p>Estimated total BDT {estimate}</p>
-            <p className="text-sm text-muted-foreground">
-              Draft only. Submission is currently unavailable.
-            </p>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+          <Button type="submit">Review request</Button>
+        </form>
       )}
     </div>
   );

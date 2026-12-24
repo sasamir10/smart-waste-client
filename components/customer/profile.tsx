@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import { getCurrentProfile, updateCustomerPhone } from "@/lib/api/auth";
+import { useResource } from "@/components/shared/use-resource";
+import { PageHeader } from "@/components/shared/page-header";
+import { LoadingState } from "@/components/shared/loading-state";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export function CustomerProfile() {
+  const { data, error, loading, retry } = useResource(getCurrentProfile);
+  const [saved, setSaved] = useState(false);
+  if (loading) return <LoadingState label="Loading profile" />;
+  if (error || !data)
+    return (
+      <div role="alert">
+        <p>{error ?? "Profile unavailable."}</p>
+        <Button variant="outline" onClick={retry}>
+          Try again
+        </Button>
+      </div>
+    );
+  return (
+    <div className="space-y-3">
+      {saved && <p role="status">Profile updated.</p>}
+      <ProfileForm
+        key={data.id + ":" + data.phone}
+        name={data.name}
+        email={data.email}
+        phone={data.phone}
+        refresh={() => {
+          setSaved(true);
+          retry();
+        }}
+      />
+    </div>
+  );
+}
+
+function ProfileForm({
+  name,
+  email,
+  phone,
+  refresh,
+}: {
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  refresh: () => void;
+}) {
+  const [value, setValue] = useState(phone ?? "");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    if (!value.trim() || value.trim().length > 32) {
+      setMessage("Enter a phone number of up to 32 characters.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      await updateCustomerPhone(value.trim());
+      refresh();
+    } catch (reason) {
+      setMessage(
+        reason instanceof Error
+          ? reason.message
+          : "Profile could not be updated.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Customer profile"
+        description="View your account information and update your contact phone."
+      />
+      <form
+        className="max-w-xl space-y-4 rounded-xl border bg-card p-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <div>
+          <p className="text-sm text-muted-foreground">Full name</p>
+          <p className="font-medium">{name ?? "Not provided"}</p>
+        </div>
+        <div>
+          <p className="text-sm text-muted-foreground">Email</p>
+          <p>{email ?? "Not provided"}</p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="profile-phone">Phone number</Label>
+          <Input
+            id="profile-phone"
+            type="tel"
+            maxLength={32}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+        </div>
+        <Button disabled={busy} type="submit">
+          {busy ? "Saving…" : "Save changes"}
+        </Button>
+        {message && (
+          <p role="status" className="text-sm">
+            {message}
+          </p>
+        )}
+      </form>
+    </div>
+  );
+}

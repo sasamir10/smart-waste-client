@@ -31,3 +31,13 @@ export async function createCustomerProfile(phone: string) {
   });
   return result.data.data;
 }
+
+export async function updateCustomerPhone(phone: string) {
+  const result = await requestJson("v1/me/profile", profileResponseSchema, {
+    method: "PATCH",
+    authenticated: true,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone }),
+  });
+  return result.data.data;
+}

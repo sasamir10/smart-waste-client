@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Leaf, Menu } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { getCurrentProfile, type CurrentProfile } from "@/lib/api/auth";
+import { Button } from "@/components/ui/button";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About Us" },
+  { href: "/services", label: "Services" },
+  { href: "/waste-categories", label: "Waste Categories" },
+];
+
+export function PublicNavigation() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const [profile, setProfile] = useState<CurrentProfile | null>(null);
+  const [error, setError] = useState("");
+  const identity = session?.user.id;
+  useEffect(() => {
+    if (!identity) return;
+    const controller = new AbortController();
+    getCurrentProfile(controller.signal)
+      .then(setProfile)
+      .catch(() => {
+        if (!controller.signal.aborted) setProfile(null);
+      });
+    return () => controller.abort();
+  }, [identity]);
+
+  const dashboard =
+    profile?.role === "ADMIN"
+      ? "/admin/dashboard"
+      : profile?.role === "OPERATOR"
+        ? "/operator/dashboard"
+        : "/dashboard";
+  async function signOut() {
+    setError("");
+    try {
+      const result = await authClient.signOut();
+      if (result.error) throw new Error("Sign out failed. Please try again.");
+      setProfile(null);
+      router.refresh();
+    } catch {
+      setError("Sign out failed. Please try again.");
+    }
+  }
+  const navigation = links.map(({ href, label }) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={pathname === href ? "page" : undefined}
+      className={
+        pathname === href
+          ? "font-semibold text-primary"
+          : "text-muted-foreground hover:text-foreground"
+      }
+    >
+      {label}
+    </Link>
+  ));
+  const actions = isPending ? (
+    <span className="text-sm text-muted-foreground">Loading…</span>
+  ) : session ? (
+    <>
+      <Link className="text-sm font-medium text-primary" href={dashboard}>
+        Dashboard
+      </Link>
+      <Link
+        className="text-sm text-muted-foreground hover:text-foreground"
+        href={profile?.role === "CUSTOMER" ? "/dashboard/profile" : "/profile"}
+      >
+        Profile
+      </Link>
+      <Button variant="outline" onClick={signOut}>
+        Sign out
+      </Button>
+    </>
+  ) : (
+    <>
+      <Button variant="ghost" render={<Link href="/login" />}>
+        Log in
+      </Button>
+      <Button render={<Link href="/register" />}>Register</Button>
+    </>
+  );
+  return (
+    <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 font-semibold tracking-tight"
+        >
+          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Leaf className="size-5" />
+          </span>
+          <span>Smart Waste</span>
+        </Link>
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-6 text-sm lg:flex"
+        >
+          {navigation}
+        </nav>
+        <div className="hidden items-center gap-3 lg:flex">{actions}</div>
+        <details className="relative lg:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border px-3 py-2 text-sm">
+            <Menu className="size-4" /> Menu
+          </summary>
+          <nav
+            aria-label="Mobile navigation"
+            className="absolute right-0 mt-2 flex w-52 flex-col items-start gap-4 rounded-xl border bg-card p-4 text-sm shadow-raised"
+          >
+            {navigation}
+            {actions}
+          </nav>
+        </details>
+      </div>
+      {error && (
+        <p role="alert" className="px-5 pb-3 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </header>
+  );
+}

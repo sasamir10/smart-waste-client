@@ -1,10 +1,6 @@
-import { WorkflowUnavailable } from "@/components/requests/workflow-unavailable";
+import { RequestDetail } from "@/components/customer/request-detail";
 
-export default function RequestDetailPage() {
-  return (
-    <WorkflowUnavailable
-      title="Request details"
-      description="View collection details and status history."
-    />
-  );
+export default async function RequestDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <RequestDetail id={id} />;
 }

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { PickupDraft } from "@/components/requests/pickup-draft";
-import { WorkflowUnavailable } from "@/components/requests/workflow-unavailable";
+import { RequestHistory } from "@/components/customer/request-list";
+import { CustomerProfile } from "@/components/customer/profile";
+import { PaymentHistory } from "@/components/customer/payment-history";
 
 const titles: Record<string, string> = {
   requests: "My requests",
@@ -20,11 +22,8 @@ export default async function DashboardSection({
 }) {
   const { section } = await params;
   if (section === "request-pickup") return <PickupDraft />;
-  if (!titles[section]) notFound();
-  return (
-    <WorkflowUnavailable
-      title={titles[section]}
-      description="View your account records."
-    />
-  );
+  if (section === "requests") return <RequestHistory />;
+  if (section === "payments") return <PaymentHistory />;
+  if (section === "profile") return <CustomerProfile />;
+  notFound();
 }

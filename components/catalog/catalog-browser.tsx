@@ -70,6 +70,11 @@ export function CatalogBrowser() {
                   <p className="text-sm text-muted-foreground">
                     {category.description}
                   </p>
+                  {category.acceptedExamples.length > 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      Accepted examples: {category.acceptedExamples.join(", ")}
+                    </p>
+                  )}
                   <p className="text-sm font-medium">
                     BDT {category.pricePerKg} / kg
                   </p>

@@ -1,4 +1,7 @@
 import { CategoryDetail } from "@/components/catalog/category-detail";
+import { PublicShell } from "@/components/public/public-shell";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default async function CategoryPage({
   params,
@@ -7,8 +10,11 @@ export default async function CategoryPage({
 }) {
   const { id } = await params;
   return (
-    <main className="mx-auto max-w-3xl px-5 py-10 sm:px-8">
+    <PublicShell>
+    <div className="mx-auto max-w-3xl space-y-5 px-5 py-10 sm:px-8">
       <CategoryDetail id={id} />
-    </main>
+      <Button render={<Link href="/dashboard/request-pickup" />}>Request Pickup</Button>
+    </div>
+    </PublicShell>
   );
 }
