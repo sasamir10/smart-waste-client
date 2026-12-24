@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   getActiveNavigationItem,
+  getWorkspaceLink,
   workspaces,
   type WorkspaceRole,
 } from "@/lib/navigation/workspaces";
@@ -26,7 +27,7 @@ export function RoleNavigation({ role, onNavigate }: RoleNavigationProps) {
         return (
           <Link
             key={href}
-            href={href}
+            href={getWorkspaceLink(href)}
             onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
             className={cn(

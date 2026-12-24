@@ -51,6 +51,9 @@ export default function HomePage() {
         title="Smart Waste Platform"
         description="Explore the workspace layouts in this development preview. These links do not sign you in."
       />
+      <Link href="/waste-categories" className="w-fit text-sm font-medium text-primary underline">
+        Browse waste categories
+      </Link>
       <section aria-labelledby="workspace-heading" className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2

@@ -97,9 +97,25 @@ export function getActiveNavigationItem(role: WorkspaceRole, pathname: string) {
   const path = pathname.replace(/\/+$/, "") || "/";
   return items.find(
     (item) =>
+      path === getWorkspaceLink(item.href) ||
       path === item.href ||
+      (getWorkspaceLink(item.href) !== item.href &&
+        item.href !== basePath &&
+        path.startsWith(getWorkspaceLink(item.href) + "/")) ||
       (item.href !== basePath && path.startsWith(item.href + "/")),
   );
+}
+
+export function getWorkspaceLink(href: string) {
+  const aliases: Record<string, string> = {
+    "/admin": "/admin/dashboard",
+    "/operator": "/operator/dashboard",
+    "/customer": "/dashboard",
+    "/customer/request-pickup": "/dashboard/request-pickup",
+    "/customer/requests": "/dashboard/requests",
+    "/customer/payments": "/dashboard/payments",
+  };
+  return aliases[href] ?? href;
 }
 
 export function getWorkspaceSections(role: WorkspaceRole) {
