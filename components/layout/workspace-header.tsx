@@ -1,9 +1,12 @@
 "use client";
 
-import { Bell, ChevronRight, UserRound } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { Bell, ChevronRight, LogOut, UserRound } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import {
   getActiveNavigationItem,
   workspaces,
@@ -11,8 +14,11 @@ import {
 } from "@/lib/navigation/workspaces";
 
 export function WorkspaceHeader({ role }: { role: WorkspaceRole }) {
+  const router = useRouter();
   const pathname = usePathname();
+  const { data: session } = authClient.useSession();
   const workspace = workspaces[role];
+  const [signOutError, setSignOutError] = useState(false);
   const title =
     getActiveNavigationItem(role, pathname)?.label ?? workspace.label;
 
@@ -34,6 +40,11 @@ export function WorkspaceHeader({ role }: { role: WorkspaceRole }) {
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        {signOutError && (
+          <span className="sr-only" role="alert">
+            Sign out failed. Retry.
+          </span>
+        )}
         <Badge variant="secondary">{workspace.label}</Badge>
         <span
           role="img"
@@ -51,9 +62,24 @@ export function WorkspaceHeader({ role }: { role: WorkspaceRole }) {
             <UserRound className="size-4" />
           </span>
           <span className="hidden text-sm font-medium text-muted-foreground xl:inline">
-            Workspace preview
+            {session?.user.name ?? "Signed in"}
           </span>
         </div>
+        <Button
+          aria-label="Sign out"
+          onClick={async () => {
+            const result = await authClient.signOut();
+            if (result.error) {
+              setSignOutError(true);
+              return;
+            }
+            router.replace("/login");
+          }}
+          size="icon"
+          variant="ghost"
+        >
+          <LogOut aria-hidden="true" />
+        </Button>
       </div>
     </header>
   );

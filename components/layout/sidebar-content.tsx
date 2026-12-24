@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRight, Leaf } from "lucide-react";
+import { Leaf } from "lucide-react";
 import { RoleNavigation } from "@/components/layout/role-navigation";
 import { workspaces, type WorkspaceRole } from "@/lib/navigation/workspaces";
 
@@ -43,8 +43,8 @@ export function SidebarContent({ role, onNavigate }: SidebarContentProps) {
           onClick={onNavigate}
           className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <ArrowLeftRight className="size-4" aria-hidden="true" />
-          Switch workspace
+          <Leaf className="size-4" aria-hidden="true" />
+          Public home
         </Link>
       </div>
     </div>

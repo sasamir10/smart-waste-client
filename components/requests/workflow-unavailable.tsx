@@ -13,9 +13,9 @@ export function WorkflowUnavailable({
     <div className="space-y-6">
       <PageHeader title={title} description={description} />
       <EmptyState
-        title="Authentication required"
+        title="Service integration pending"
         icon={<ClipboardList className="size-5" />}
-        description="This workspace will show live records when the protected services are available."
+        description="This view will show live records when its business workflow is connected."
       />
     </div>
   );
