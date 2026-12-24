@@ -1,5 +1,4 @@
 import {
-  BarChart3,
   CalendarDays,
   CircleDollarSign,
   ClipboardList,
@@ -11,7 +10,6 @@ import {
   Recycle,
   Tags,
   UserCog,
-  Users,
   type LucideIcon,
 } from "lucide-react";
 
@@ -40,7 +38,6 @@ export const workspaces: Record<WorkspaceRole, WorkspaceConfig> = {
         href: "/admin/requests",
         icon: ClipboardList,
       },
-      { label: "Customers", href: "/admin/customers", icon: Users },
       { label: "Operators", href: "/admin/operators", icon: UserCog },
       { label: "Waste Categories", href: "/admin/categories", icon: Tags },
       { label: "Pricing", href: "/admin/pricing", icon: CircleDollarSign },
@@ -50,7 +47,6 @@ export const workspaces: Record<WorkspaceRole, WorkspaceConfig> = {
         href: "/admin/recycling-centers",
         icon: Recycle,
       },
-      { label: "Reports", href: "/admin/reports", icon: BarChart3 },
     ],
   },
   operator: {

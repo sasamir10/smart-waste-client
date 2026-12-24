@@ -67,6 +67,16 @@ export async function requestJson<T>(
     );
   }
 
+  if (response.status === 204 && response.ok) {
+    const empty = schema.safeParse(undefined);
+    if (empty.success) return { data: empty.data, status: response.status };
+    throw new ApiError(
+      "invalid-response",
+      "The API returned an empty response.",
+      response.status,
+    );
+  }
+
   let body: unknown;
   try {
     body = await response.json();

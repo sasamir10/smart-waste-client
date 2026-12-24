@@ -1,5 +1,5 @@
-import { WorkspacePlaceholder } from "@/components/shared/workspace-placeholder";
+import { redirect } from "next/navigation";
 
-export default function WorkspaceOverview() {
-  return <WorkspacePlaceholder role="admin" />;
+export default function AdminPage() {
+  redirect("/admin/dashboard");
 }

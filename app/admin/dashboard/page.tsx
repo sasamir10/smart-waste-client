@@ -1,5 +1,5 @@
-import { WorkflowUnavailable } from "@/components/requests/workflow-unavailable";
+import { AdminOverview } from "@/components/admin/overview";
 
 export default function AdminDashboardPage() {
-  return <WorkflowUnavailable title="Admin dashboard" description="Platform activity and management." />;
+  return <AdminOverview />;
 }

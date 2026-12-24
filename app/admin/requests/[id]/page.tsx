@@ -1,5 +1,10 @@
-import { WorkflowUnavailable } from "@/components/requests/workflow-unavailable";
+import { AdminRequestDetail } from "@/components/admin/requests";
 
-export default function AdminRequestDetailPage() {
-  return <WorkflowUnavailable title="Request details" description="Review collection request information." />;
+export default async function AdminRequestPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <AdminRequestDetail id={id} />;
 }
