@@ -36,6 +36,9 @@ export const adminRequestSchema = collectionRequestSchema.extend({
 });
 const operator = z.object({
   id: z.string(),
+  identityId: z.string().optional(),
+  name: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
   phone: z.string().nullable(),
   isActive: z.boolean(),
 });
@@ -103,6 +106,37 @@ export async function getOperator(id: string, signal?: AbortSignal) {
       "v1/admin/operators/" + encodeURIComponent(id),
       detail(operator),
       { authenticated: true, signal },
+    )
+  ).data.data;
+}
+export async function createOperator(input: {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+}) {
+  return (
+    await requestJson(
+      "v1/admin/operators",
+      detail(operator),
+      {
+        authenticated: true,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      },
+    )
+  ).data.data;
+}
+export async function setOperatorActivity(
+  id: string,
+  isActive: boolean,
+) {
+  return (
+    await requestJson(
+      `v1/admin/operators/${encodeURIComponent(id)}/${isActive ? "activate" : "deactivate"}`,
+      detail(operator),
+      { authenticated: true, method: "POST" },
     )
   ).data.data;
 }
