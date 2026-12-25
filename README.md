@@ -1,13 +1,17 @@
 # Smart Waste Client
 
-Frontend application for the Smart Waste Collection & Recycling Platform.
-
-Built with Next.js App Router, React, TypeScript, and Tailwind CSS.
+The Next.js App Router frontend provides the public website and Customer, Operator and Admin workspaces for the Smart Waste Collection & Recycling Platform.
 
 ## Local development
 
-Run `npm install`, then `npm run dev`. Open `http://localhost:3000` to view the placeholder page. The example environment file documents the backend base URL.
+Use the repository's `.env.example` as the reference for local configuration. Start the Express server separately, then run `npm install` and `npm run dev` in this repository. Open `http://localhost:3000`.
 
-## Checks
+## Reporting
 
-Run `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run build` to check the foundation. The application currently contains a placeholder page only.
+The Admin dashboard includes date-filtered platform reporting. Dates are synchronized with the dashboard URL and interpreted in Asia/Dhaka. The server supplies the figures and historical category labels. The default period is the most recent 365 calendar days.
+
+## Checks and production build
+
+Run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build`. After a successful build, `npm start` serves the production application.
+
+Shared architecture, API planning and implementation notes are in the server repository under `docs/project-blueprint/`. External provider and deployment verification remain separate from local builds.

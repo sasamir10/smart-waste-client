@@ -2,6 +2,11 @@
 
 import { useCallback, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  adminRequestFilterQuery,
+  type AdminRequestFilters as Filters,
+} from "@/lib/admin-request-filters";
 import {
   adminRequestSchema,
   getAdminRequest,
@@ -37,35 +42,17 @@ async function loadAreas(signal: AbortSignal) {
   return items;
 }
 
-type Filters = {
-  q: string;
-  requestStatus: string;
-  paymentStatus: string;
-  areaId: string;
-  operatorId: string;
-  from: string;
-  to: string;
-  order: string;
-};
-
 export function AdminRequests({
-  initialOperator = "",
+  initialFilters: initial,
+  initialPage,
 }: {
-  initialOperator?: string;
+  initialFilters: Filters;
+  initialPage: number;
 }) {
-  const initial: Filters = {
-    q: "",
-    requestStatus: "",
-    paymentStatus: "",
-    areaId: "",
-    operatorId: initialOperator,
-    from: "",
-    to: "",
-    order: "desc",
-  };
+  const router = useRouter();
   const [draft, setDraft] = useState(initial);
   const [filters, setFilters] = useState(initial);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [error, setError] = useState("");
   const areas = useResource(loadAreas);
   const load = useCallback(
@@ -95,6 +82,12 @@ export function AdminRequests({
   function change(key: keyof Filters, value: string) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
+  function navigate(next: Filters, nextPage: number) {
+    const query = adminRequestFilterQuery(next, nextPage);
+    router.push("/admin/requests" + (query ? "?" + query : ""), {
+      scroll: false,
+    });
+  }
   return (
     <div className="space-y-5">
       <PageHeader
@@ -111,7 +104,9 @@ export function AdminRequests({
           }
           setError("");
           setPage(1);
-          setFilters({ ...draft, q: draft.q.trim() });
+          const next = { ...draft, q: draft.q.trim() };
+          setFilters(next);
+          navigate(next, 1);
         }}
       >
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -227,6 +222,7 @@ export function AdminRequests({
               setFilters(cleared);
               setPage(1);
               setError("");
+              navigate(cleared, 1);
             }}
           >
             Reset
@@ -267,7 +263,10 @@ export function AdminRequests({
         <Pagination
           page={page}
           totalPages={result.data?.meta.totalPages ?? 0}
-          onPage={setPage}
+          onPage={(nextPage) => {
+            setPage(nextPage);
+            navigate(filters, nextPage);
+          }}
         />
       </ResultState>
     </div>

@@ -4,6 +4,12 @@ import { AdminRequests } from "@/components/admin/requests";
 import { OperatorDirectory } from "@/components/admin/operators";
 import { getWorkspaceSections } from "@/lib/navigation/workspaces";
 import { RecyclingManager } from "@/components/admin/recycling-manager";
+import { AdminAnalytics } from "@/components/admin/analytics";
+import { Suspense } from "react";
+import {
+  adminRequestFilterQuery,
+  parseAdminRequestFilters,
+} from "@/lib/admin-request-filters";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -15,16 +21,16 @@ export default async function AdminSection({
   searchParams,
 }: {
   params: Promise<{ section: string }>;
-  searchParams: Promise<{ operatorId?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { section } = await params;
   if (section === "requests") {
-    const { operatorId } = await searchParams;
+    const { filters, page } = parseAdminRequestFilters(await searchParams);
     return (
       <AdminRequests
-        initialOperator={
-          operatorId && /^[a-f\d]{24}$/i.test(operatorId) ? operatorId : ""
-        }
+        key={adminRequestFilterQuery(filters, page)}
+        initialFilters={filters}
+        initialPage={page}
       />
     );
   }
@@ -35,7 +41,12 @@ export default async function AdminSection({
     return <MasterManager kind="recycling-centers" />;
   if (section === "operators") return <OperatorDirectory />;
   if (section === "recycling") return <RecyclingManager />;
-  if (section === "customers" || section === "reports")
-    redirect("/admin/dashboard");
+  if (section === "reports")
+    return (
+      <Suspense fallback={<p role="status">Loading reporting…</p>}>
+        <AdminAnalytics />
+      </Suspense>
+    );
+  if (section === "customers") redirect("/admin/dashboard");
   notFound();
 }

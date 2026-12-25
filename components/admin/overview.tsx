@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Suspense } from "react";
+import { AdminAnalytics } from "./analytics";
 import { getOverview } from "@/lib/api/admin";
 import { useResource } from "@/components/shared/use-resource";
 import { PageHeader } from "@/components/shared/page-header";
@@ -79,6 +81,9 @@ export function AdminOverview() {
           </>
         )}
       </ResultState>
+      <Suspense fallback={<p role="status">Loading reporting…</p>}>
+        <AdminAnalytics />
+      </Suspense>
     </div>
   );
 }
