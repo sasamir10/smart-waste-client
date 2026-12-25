@@ -21,6 +21,8 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
+import { initiatePayment } from "@/lib/api/phase7";
+import { ImageUpload } from "@/components/shared/image-upload";
 
 export function RequestDetail({ id }: { id: string }) {
   const load = useCallback(
@@ -46,6 +48,18 @@ export function RequestDetail({ id }: { id: string }) {
     } finally {
       setBusy(false);
       retry();
+    }
+  }
+  async function pay() {
+    if (!request || busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const session = await initiatePayment(request.id);
+      window.location.assign(session.redirectUrl);
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "Payment could not be started.");
+      setBusy(false);
     }
   }
   if (loading) return <LoadingState label="Loading request" />;
@@ -127,6 +141,10 @@ export function RequestDetail({ id }: { id: string }) {
         </p>
       </section>
       <section className="space-y-3 rounded-xl border bg-card p-5">
+        <h2 className="text-xl font-semibold">Waste/request image</h2>
+        <ImageUpload purpose="REQUEST_IMAGE" recordId={request.id} label="Upload request image" onUploaded={() => retry()} />
+      </section>
+      <section className="space-y-3 rounded-xl border bg-card p-5">
         <h2 className="text-xl font-semibold">Status timeline</h2>
         <ol className="space-y-3 border-l pl-4">
           {request.statusHistory.map((event, index) => (
@@ -148,6 +166,11 @@ export function RequestDetail({ id }: { id: string }) {
         <Button variant="outline" render={<Link href="/dashboard/requests" />}>
           Back to requests
         </Button>
+        {request.requestStatus === "AWAITING_PAYMENT" && request.paymentStatus !== "PAID" && (
+          <Button disabled={busy} onClick={() => void pay()}>
+            {busy ? "Opening checkout..." : "Pay final fee"}
+          </Button>
+        )}
         {canCancel(request.requestStatus) && (
           <AlertDialog>
             <AlertDialogTrigger

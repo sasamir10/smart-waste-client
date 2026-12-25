@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { normalizeCustomerPhone } from "@/lib/customer-profile";
+import { ImageUpload } from "@/components/shared/image-upload";
 
 export function CustomerProfile() {
   const { data, error, loading, retry } = useResource(getCurrentProfile);
@@ -84,6 +85,9 @@ function ProfileForm({
         title="Customer profile"
         description="View your account information and update your contact phone. Name and email are read-only here."
       />
+      <div className="max-w-xl rounded-xl border bg-card p-5">
+        <ImageUpload purpose="PROFILE_IMAGE" label="Replace profile image" onUploaded={refresh} />
+      </div>
       <form
         className="max-w-xl space-y-4 rounded-xl border bg-card p-5"
         onSubmit={(e) => {

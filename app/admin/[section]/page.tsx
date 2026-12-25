@@ -3,6 +3,7 @@ import { MasterManager } from "@/components/admin/master-manager";
 import { AdminRequests } from "@/components/admin/requests";
 import { OperatorDirectory } from "@/components/admin/operators";
 import { getWorkspaceSections } from "@/lib/navigation/workspaces";
+import { RecyclingManager } from "@/components/admin/recycling-manager";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -33,6 +34,7 @@ export default async function AdminSection({
   if (section === "recycling-centers")
     return <MasterManager kind="recycling-centers" />;
   if (section === "operators") return <OperatorDirectory />;
+  if (section === "recycling") return <RecyclingManager />;
   if (section === "customers" || section === "reports")
     redirect("/admin/dashboard");
   notFound();

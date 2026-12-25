@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmAction, ResultState } from "@/components/admin/common";
+import { ImageUpload } from "@/components/shared/image-upload";
 
 export function OperatorRequestDetail({ id }: { id: string }) {
   const load = useCallback(
@@ -85,6 +86,12 @@ export function OperatorRequestDetail({ id }: { id: string }) {
             <StatusBadge tone="info">
               {request.requestStatus.replaceAll("_", " ")}
             </StatusBadge>
+            {["SCHEDULED", "COLLECTED"].includes(request.requestStatus) && (
+              <section className="rounded-xl border bg-card p-5">
+                <h2 className="mb-3 text-xl font-semibold">Collection proof</h2>
+                <ImageUpload purpose="COLLECTION_PROOF" recordId={request.id} label="Upload proof image" onUploaded={() => result.retry()} />
+              </section>
+            )}
             <section className="space-y-2 rounded-xl border bg-card p-5">
               <h2 className="text-xl font-semibold">Pickup details</h2>
               {request.customerSnapshot && (

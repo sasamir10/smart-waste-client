@@ -9,6 +9,7 @@ import {
   PlusCircle,
   Recycle,
   Tags,
+  Bot,
   UserCog,
   type LucideIcon,
 } from "lucide-react";
@@ -47,6 +48,7 @@ export const workspaces: Record<WorkspaceRole, WorkspaceConfig> = {
         href: "/admin/recycling-centers",
         icon: Recycle,
       },
+      { label: "Recycling", href: "/admin/recycling", icon: Recycle },
     ],
   },
   operator: {
@@ -84,6 +86,7 @@ export const workspaces: Record<WorkspaceRole, WorkspaceConfig> = {
         href: "/customer/recycling",
         icon: Recycle,
       },
+      { label: "Waste Assistant", href: "/customer/assistant", icon: Bot },
     ],
   },
 };

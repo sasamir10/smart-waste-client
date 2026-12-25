@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmAction, Pagination, ResultState } from "./common";
+import { ImageUpload } from "@/components/shared/image-upload";
 
 const titles = {
   categories: "Waste categories",
@@ -336,6 +337,18 @@ function MasterForm({
           {field("price", "Price per kg (BDT)")}
           {field("imageId", "Existing image public ID")}
           {field("imageUrl", "Existing image URL")}
+          {record && (
+            <ImageUpload
+              purpose="CATEGORY_IMAGE"
+              recordId={record.id}
+              label="Replace category image"
+              onUploaded={(reference) => setValues((current) => ({
+                ...current,
+                imageId: reference.publicId,
+                imageUrl: reference.url,
+              }))}
+            />
+          )}
         </>
       )}
       <label className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronRight, LogOut, UserRound } from "lucide-react";
+import { ChevronRight, LogOut, UserRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
@@ -12,6 +12,7 @@ import {
   workspaces,
   type WorkspaceRole,
 } from "@/lib/navigation/workspaces";
+import { NotificationBell } from "@/components/shared/notification-bell";
 
 export function WorkspaceHeader({ role }: { role: WorkspaceRole }) {
   const router = useRouter();
@@ -46,14 +47,7 @@ export function WorkspaceHeader({ role }: { role: WorkspaceRole }) {
           </span>
         )}
         <Badge variant="secondary">{workspace.label}</Badge>
-        <span
-          role="img"
-          aria-label="Notifications unavailable in preview"
-          title="Notifications unavailable in preview"
-          className="hidden size-8 items-center justify-center rounded-lg text-muted-foreground sm:flex"
-        >
-          <Bell className="size-4" aria-hidden="true" />
-        </span>
+        <NotificationBell />
         <div className="flex items-center gap-2 border-l pl-3">
           <span
             className="flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground"
