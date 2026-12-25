@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { getCurrentProfile } from "@/lib/api/auth";
 import { authClient } from "@/lib/auth-client";
@@ -10,9 +10,18 @@ import { LoadingState } from "@/components/shared/loading-state";
 
 export function AuthCallback() {
   const router = useRouter();
-  const [message, setMessage] = useState<string>();
+  const searchParams = useSearchParams();
+  const providerError = searchParams.get("error");
+  const [message, setMessage] = useState<string | undefined>(() =>
+    providerError === "access_denied"
+      ? "Google sign-in was cancelled."
+      : providerError
+        ? "Google sign-in could not be completed."
+        : undefined,
+  );
 
   useEffect(() => {
+    if (providerError) return;
     const controller = new AbortController();
     void authClient
       .getSession()
@@ -39,7 +48,7 @@ export function AuthCallback() {
         setMessage("Sign-in could not be completed. Please retry.");
       });
     return () => controller.abort();
-  }, [router]);
+  }, [router, providerError]);
 
   if (message) {
     return (
