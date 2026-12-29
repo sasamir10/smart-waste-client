@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { getAllRequests } from "@/lib/api/customer";
 import { summarizeRequests } from "@/lib/customer-summary";
 import { useResource } from "@/components/shared/use-resource";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { RequestCard } from "./request-list";
 
 export function CustomerDashboard() {
@@ -20,12 +19,12 @@ export function CustomerDashboard() {
         description="Your collection activity and recent requests."
       />
       <div className="flex flex-wrap gap-3">
-        <Button render={<Link href="/dashboard/request-pickup" />}>
+        <ButtonLink href="/dashboard/request-pickup">
           Request pickup
-        </Button>
-        <Button variant="outline" render={<Link href="/dashboard/requests" />}>
+        </ButtonLink>
+        <ButtonLink variant="outline" href="/dashboard/requests">
           All requests
-        </Button>
+        </ButtonLink>
       </div>
       {loading ? (
         <LoadingState label="Loading dashboard" />

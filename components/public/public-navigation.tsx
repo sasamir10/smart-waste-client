@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Leaf, Menu } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { getCurrentProfile, type CurrentProfile } from "@/lib/api/auth";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 const links = [
   { href: "/", label: "Home" },
@@ -95,10 +95,10 @@ export function PublicNavigation() {
     </>
   ) : (
     <>
-      <Button variant="ghost" render={<Link href="/login" />}>
+      <ButtonLink variant="ghost" href="/login">
         Log in
-      </Button>
-      <Button render={<Link href="/register" />}>Register</Button>
+      </ButtonLink>
+      <ButtonLink href="/register">Register</ButtonLink>
     </>
   );
   return (

@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { PublicShell } from "@/components/public/public-shell";
 import { CatalogBrowser } from "@/components/catalog/catalog-browser";
 import { CollectionProcess } from "@/components/public/process";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 
 export default function ServicesPage() {
   return (
@@ -19,9 +18,9 @@ export default function ServicesPage() {
             Browse the active catalog for accepted materials and current prices.
             Select multiple categories when preparing a pickup request.
           </p>
-          <Button render={<Link href="/dashboard/request-pickup" />}>
+          <ButtonLink href="/dashboard/request-pickup">
             Request Pickup
-          </Button>
+          </ButtonLink>
         </section>
         <CatalogBrowser />
         <CollectionProcess />

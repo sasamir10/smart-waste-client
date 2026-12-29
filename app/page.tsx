@@ -2,7 +2,7 @@ import { CategoryPreview } from "@/components/public/category-preview";
 import { HeroArt } from "@/components/public/hero-art";
 import { CollectionProcess } from "@/components/public/process";
 import { PublicShell } from "@/components/public/public-shell";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { CheckCircle2, ClipboardList, Leaf, Recycle } from "lucide-react";
 import Link from "next/link";
 
@@ -23,21 +23,19 @@ export default function HomePage() {
                             collected materials are sorted through one platform.
                         </p>
                         <div className="flex flex-wrap gap-3">
-                            <Button
+                            <ButtonLink
                                 size="lg"
-                                render={
-                                    <Link href="/dashboard/request-pickup" />
-                                }
+                                href="/dashboard/request-pickup"
                             >
                                 Request Waste Pickup
-                            </Button>
-                            <Button
+                            </ButtonLink>
+                            <ButtonLink
                                 size="lg"
                                 variant="outline"
-                                render={<Link href="/services" />}
+                                href="/services"
                             >
                                 Explore Services
-                            </Button>
+                            </ButtonLink>
                         </div>
                     </div>
                     <HeroArt />
@@ -112,12 +110,12 @@ export default function HomePage() {
                             Check your service area, separate the materials and
                             estimate each category’s weight.
                         </p>
-                        <Button
+                        <ButtonLink
                             variant="outline"
-                            render={<Link href="/dashboard/request-pickup" />}
+                            href="/dashboard/request-pickup"
                         >
                             Prepare a request
-                        </Button>
+                        </ButtonLink>
                     </article>
                     <article className="space-y-2 rounded-xl border bg-card p-5">
                         <h2 className="text-xl font-semibold">
@@ -127,12 +125,12 @@ export default function HomePage() {
                             Learn how Customers, Operators and Admin work
                             together across a collection.
                         </p>
-                        <Button
+                        <ButtonLink
                             variant="outline"
-                            render={<Link href="/about" />}
+                            href="/about"
                         >
                             About the platform
-                        </Button>
+                        </ButtonLink>
                     </article>
                 </section>
             </div>

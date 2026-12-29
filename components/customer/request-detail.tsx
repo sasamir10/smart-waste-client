@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useState } from "react";
 import { cancelRequest, getRequest } from "@/lib/api/customer";
 import { canCancel } from "@/lib/customer-summary";
@@ -9,7 +8,7 @@ import { useResource } from "@/components/shared/use-resource";
 import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -163,9 +162,9 @@ export function RequestDetail({ id }: { id: string }) {
         </ol>
       </section>
       <div className="flex flex-wrap gap-3">
-        <Button variant="outline" render={<Link href="/dashboard/requests" />}>
+        <ButtonLink variant="outline" href="/dashboard/requests">
           Back to requests
-        </Button>
+        </ButtonLink>
         {request.requestStatus === "AWAITING_PAYMENT" && request.paymentStatus !== "PAID" && (
           <Button disabled={busy} onClick={() => void pay()}>
             {busy ? "Opening checkout..." : "Pay final fee"}

@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { PublicShell } from "@/components/public/public-shell";
 import { LoadingState } from "@/components/shared/loading-state";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 
 export default function AccountPage() {
   const { data: session, isPending } = authClient.useSession();
@@ -22,9 +21,9 @@ export default function AccountPage() {
             </p>
           </div>
         ) : (
-          <Button render={<Link href="/login" />}>
+          <ButtonLink href="/login">
             Log in to view your profile
-          </Button>
+          </ButtonLink>
         )}
       </section>
     </PublicShell>

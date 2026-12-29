@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingState } from "@/components/shared/loading-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -176,9 +176,9 @@ export function PickupDraft() {
           title="Request submitted"
           description={`Request ${created.requestNumber} has been recorded.`}
         />
-        <Button render={<Link href={`/dashboard/requests/${created.id}`} />}>
+        <ButtonLink href={`/dashboard/requests/${created.id}`}>
           View request
-        </Button>
+        </ButtonLink>
       </div>
     );
   return (

@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { getOperatorDashboard, type OperatorRequest } from "@/lib/api/operator";
 import { pickupSlots } from "@/lib/pickup-draft";
 import { useResource } from "@/components/shared/use-resource";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { ResultState } from "@/components/admin/common";
 
 export function OperatorCard({ request }: { request: OperatorRequest }) {
@@ -29,12 +28,12 @@ export function OperatorCard({ request }: { request: OperatorRequest }) {
         {request.schedule ? "Scheduled" : "Preferred"} · {date.slice(0, 10)} ·{" "}
         {pickupSlots[slot]}
       </p>
-      <Button
+      <ButtonLink
         variant="outline"
-        render={<Link href={"/operator/requests/" + request.id} />}
+        href={"/operator/requests/" + request.id}
       >
         View request
-      </Button>
+      </ButtonLink>
     </article>
   );
 }
@@ -48,9 +47,9 @@ export function OperatorDashboard() {
         title="Operator dashboard"
         description="Your assigned collection work."
       />
-      <Button variant="outline" render={<Link href="/operator/requests" />}>
+      <ButtonLink variant="outline" href="/operator/requests">
         All assigned requests
-      </Button>
+      </ButtonLink>
       <ResultState {...result}>
         {data && (
           <>

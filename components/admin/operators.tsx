@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Pagination, ResultState } from "./common";
 import {
   Dialog,
@@ -221,12 +221,12 @@ export function OperatorDirectory() {
                 {operator.id}
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button
+                <ButtonLink
                   variant="outline"
-                  render={<Link href={"/admin/operators/" + operator.id} />}
+                  href={"/admin/operators/" + operator.id}
                 >
                   View details
-                </Button>
+                </ButtonLink>
                 {operator.isActive ? (
                   <AlertDialog>
                     <AlertDialogTrigger
@@ -336,12 +336,12 @@ export function OperatorDetail({ id }: { id: string }) {
               Status · {result.data.operator.isActive ? "Active" : "Inactive"}
             </p>
             <p>Assigned requests · {result.data.count}</p>
-            <Button
+            <ButtonLink
               variant="outline"
-              render={<Link href={"/admin/requests?operatorId=" + id} />}
+              href={"/admin/requests?operatorId=" + id}
             >
               View assigned requests
-            </Button>
+            </ButtonLink>
           </div>
         )}
       </ResultState>

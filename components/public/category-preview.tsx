@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useCategoryPage } from "@/components/catalog/use-category-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadingState } from "@/components/shared/loading-state";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 export function CategoryPreview() {
   const { data, error, loading, retry } = useCategoryPage(1, "");
@@ -20,9 +20,9 @@ export function CategoryPreview() {
             Waste categories
           </h2>
         </div>
-        <Button variant="outline" render={<Link href="/waste-categories" />}>
+        <ButtonLink variant="outline" href="/waste-categories">
           View all categories
-        </Button>
+        </ButtonLink>
       </div>
       {loading ? (
         <LoadingState label="Loading categories" />

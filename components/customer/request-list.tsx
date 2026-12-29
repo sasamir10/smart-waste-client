@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useState } from "react";
 import {
   getRequests,
@@ -12,7 +11,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { LoadingState } from "@/components/shared/loading-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { pickupSlots } from "@/lib/pickup-draft";
 
@@ -37,12 +36,12 @@ export function RequestCard({ request }: { request: CollectionRequest }) {
             Created {request.createdAt.slice(0, 10)}
           </p>
         </div>
-        <Button
+        <ButtonLink
           variant="outline"
-          render={<Link href={"/dashboard/requests/" + request.id} />}
+          href={"/dashboard/requests/" + request.id}
         >
           View details
-        </Button>
+        </ButtonLink>
       </div>
       <div className="flex flex-wrap gap-2">
         <StatusBadge tone="info">
@@ -151,9 +150,9 @@ export function RequestHistory() {
           title="No requests found"
           description="Your collection requests will appear here."
           action={
-            <Button render={<Link href="/dashboard/request-pickup" />}>
+            <ButtonLink href="/dashboard/request-pickup">
               Request pickup
-            </Button>
+            </ButtonLink>
           }
         />
       ) : (
