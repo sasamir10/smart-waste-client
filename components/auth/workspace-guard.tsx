@@ -5,7 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { getCurrentProfile, type CurrentProfile } from "@/lib/api/auth";
 import { authClient } from "@/lib/auth-client";
-import { dashboardForRole } from "@/lib/auth/redirects";
+import {
+  completeProfilePath,
+  dashboardForRole,
+  needsCustomerProfileCompletion,
+} from "@/lib/auth/redirects";
 import type { WorkspaceRole } from "@/lib/navigation/workspaces";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/shared/loading-state";
@@ -43,6 +47,10 @@ export function WorkspaceGuard({
       .then((profile) => {
         if (profile.role !== expectedRole[role]) {
           router.replace(dashboardForRole(profile.role));
+          return;
+        }
+        if (needsCustomerProfileCompletion(profile)) {
+          router.replace(completeProfilePath(pathname));
           return;
         }
         setVerification({ pathname, state: "ready" });

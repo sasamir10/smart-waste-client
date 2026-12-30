@@ -6,6 +6,19 @@ export function dashboardForRole(role: CurrentProfile["role"]) {
   return "/dashboard";
 }
 
+export function needsCustomerProfileCompletion(
+  profile: Pick<CurrentProfile, "role" | "phone">,
+) {
+  return profile.role === "CUSTOMER" && !profile.phone?.trim();
+}
+
+export function completeProfilePath(returnTo?: string) {
+  const safe = safeReturnTo(returnTo ?? null);
+  return safe
+    ? `/complete-profile?returnTo=${encodeURIComponent(safe)}`
+    : "/complete-profile";
+}
+
 export function safeReturnTo(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//")) {
     return undefined;

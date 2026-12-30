@@ -16,6 +16,7 @@ import { createCustomerProfile } from "@/lib/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { authClient } from "@/lib/auth-client";
 import { safeReturnTo, dashboardForRole } from "@/lib/auth/redirects";
+import { normalizeCustomerPhone } from "@/lib/customer-profile";
 import { LoadingState } from "@/components/shared/loading-state";
 
 export function CompleteProfileForm() {
@@ -31,10 +32,15 @@ export function CompleteProfileForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const normalizedPhone = normalizeCustomerPhone(phone);
+    if (!normalizedPhone) {
+      setMessage("Enter a phone number of up to 32 characters.");
+      return;
+    }
     setPending(true);
     setMessage(undefined);
     try {
-      const profile = await createCustomerProfile(phone.trim());
+      const profile = await createCustomerProfile(normalizedPhone);
       const returnTo = safeReturnTo(
         new URLSearchParams(window.location.search).get("returnTo"),
       );

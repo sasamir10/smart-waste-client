@@ -5,7 +5,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { getCurrentProfile } from "@/lib/api/auth";
 import { authClient } from "@/lib/auth-client";
-import { dashboardForRole, safeReturnTo } from "@/lib/auth/redirects";
+import {
+  completeProfilePath,
+  dashboardForRole,
+  needsCustomerProfileCompletion,
+  safeReturnTo,
+} from "@/lib/auth/redirects";
 import { LoadingState } from "@/components/shared/loading-state";
 
 export function AuthCallback() {
@@ -33,6 +38,10 @@ export function AuthCallback() {
         }
         try {
           const profile = await getCurrentProfile(controller.signal);
+          if (needsCustomerProfileCompletion(profile)) {
+            router.replace(completeProfilePath(returnTo));
+            return;
+          }
           router.replace(returnTo ?? dashboardForRole(profile.role));
         } catch (error) {
           if (

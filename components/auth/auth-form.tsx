@@ -19,7 +19,13 @@ import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { createCustomerProfile, getCurrentProfile } from "@/lib/api/auth";
 import { authClient } from "@/lib/auth-client";
-import { safeReturnTo, dashboardForRole } from "@/lib/auth/redirects";
+import {
+  completeProfilePath,
+  dashboardForRole,
+  needsCustomerProfileCompletion,
+  safeReturnTo,
+} from "@/lib/auth/redirects";
+import { normalizeCustomerPhone } from "@/lib/customer-profile";
 import { getAuthBaseUrl, isGoogleLoginEnabled } from "@/lib/env";
 
 type AuthFormProps = { mode: "login" | "register" };
@@ -71,6 +77,10 @@ export function AuthForm({ mode }: AuthFormProps) {
     const returnTo = getReturnToParam();
     try {
       const profile = await getCurrentProfile();
+      if (needsCustomerProfileCompletion(profile)) {
+        router.replace(completeProfilePath(returnTo));
+        return;
+      }
       router.replace(returnTo ?? dashboardForRole(profile.role));
     } catch (error) {
       if (
@@ -95,9 +105,21 @@ export function AuthForm({ mode }: AuthFormProps) {
       setErrorMessage("Authentication service is not configured.");
       return;
     }
+    if (registering) {
+      const normalizedPhone = normalizeCustomerPhone(phone);
+      if (!normalizedPhone) {
+        setErrorMessage("Enter a phone number of up to 32 characters.");
+        return;
+      }
+    }
     setEmailPending(true);
     try {
       if (registering) {
+        const normalizedPhone = normalizeCustomerPhone(phone);
+        if (!normalizedPhone) {
+          setErrorMessage("Enter a phone number of up to 32 characters.");
+          return;
+        }
         const result = await authClient.signUp.email({
           name: name.trim(),
           email: email.trim(),
@@ -107,7 +129,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           setErrorMessage("We could not create an account with those details.");
           return;
         }
-        await createCustomerProfile(phone.trim());
+        await createCustomerProfile(normalizedPhone);
         router.replace("/dashboard");
       } else {
         const result = await authClient.signIn.email({
