@@ -1,4 +1,5 @@
 import type { RecyclingSummaryRecord } from "@/lib/api/customer";
+import { buildRecyclingSummaryItems } from "@/lib/customer-payments";
 import { StatusBadge } from "@/components/shared/status-badge";
 
 type CategoryInfo = {
@@ -13,49 +14,46 @@ export function RecyclingSummaryList({
   records?: readonly RecyclingSummaryRecord[];
   categories: readonly CategoryInfo[];
 }) {
-  if (!records || records.length === 0) return null;
-
-  const categoryNames = new Map(
-    categories.map((item) => [item.categoryId, item.categoryName]),
-  );
+  const items = buildRecyclingSummaryItems(records, categories);
 
   return (
     <section className="space-y-3 rounded-xl border bg-card p-5">
       <h2 className="text-xl font-semibold">Recycling summary</h2>
-      <div className="space-y-3">
-        {records.map((record) => {
-          const centerName =
-            record.centerId && typeof record.centerId === "object"
-              ? record.centerId.name
-              : null;
-          return (
-            <div key={record.id} className="space-y-1 border-b pb-3 last:border-b-0 last:pb-0">
+      {items.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No recycling records are available for this request yet.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className="space-y-1 border-b pb-3 last:border-b-0 last:pb-0"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-medium">
-                  {categoryNames.get(record.categoryId) ?? record.categoryId}
-                </p>
+                <p className="font-medium">{item.categoryName}</p>
                 <StatusBadge
-                  tone={record.status === "PROCESSED" ? "success" : "neutral"}
+                  tone={item.status === "PROCESSED" ? "success" : "neutral"}
                 >
-                  {record.status}
+                  {item.status}
                 </StatusBadge>
               </div>
               <p className="text-sm text-muted-foreground">
-                Actual {record.actualKg} kg · Recyclable {record.recyclableKg} kg
-                · Non-recyclable {record.nonRecyclableKg} kg
+                Actual {item.actualKg} kg · Recyclable {item.recyclableKg} kg ·
+                Non-recyclable {item.nonRecyclableKg} kg
               </p>
-              {centerName && (
-                <p className="text-sm">Recycling center · {centerName}</p>
+              {item.centerName && (
+                <p className="text-sm">Recycling center · {item.centerName}</p>
               )}
-              {record.notes && (
+              {item.notes && (
                 <p className="text-sm text-muted-foreground">
-                  Notes · {record.notes}
+                  Notes · {item.notes}
                 </p>
               )}
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -10,16 +10,28 @@ export const notificationSchema = z.object({
   readAt: z.string().nullable().optional(),
   createdAt: z.string().optional(),
 });
-const payment = z.object({
+export const paymentSchema = z.object({
   id: z.string(),
   transactionId: z.string(),
   amount: z.string(),
   currency: z.string(),
   status: z.enum(["PENDING", "PAID", "FAILED", "CANCELLED"]),
+  method: z.string().nullable().optional(),
   createdAt: z.string().optional(),
   verifiedAt: z.string().nullable().optional(),
-  requestId: z.union([z.string(), z.object({ id: z.string(), requestNumber: z.string() })]).optional(),
+  requestId: z
+    .union([
+      z.string(),
+      z.object({
+        id: z.string(),
+        requestNumber: z.string(),
+        createdAt: z.string().optional(),
+      }),
+    ])
+    .nullable()
+    .optional(),
 });
+export type CustomerPayment = z.infer<typeof paymentSchema>;
 
 export async function getNotifications() {
   return (await requestJson("v1/me/notifications?limit=20", z.object({ data: z.array(notificationSchema), unreadCount: z.number(), meta }), { authenticated: true })).data;
@@ -31,7 +43,7 @@ export async function markAllNotificationsRead() {
   await requestJson("v1/me/notifications/read-all", z.object({ data: z.object({ modifiedCount: z.number() }) }), { authenticated: true, method: "POST" });
 }
 export async function getPayments() {
-  return (await requestJson("v1/me/payments", z.object({ data: z.array(payment), meta }), { authenticated: true })).data;
+  return (await requestJson("v1/me/payments", z.object({ data: z.array(paymentSchema), meta }), { authenticated: true })).data;
 }
 export async function initiatePayment(requestId: string) {
   return (await requestJson(`v1/me/payments/request/${encodeURIComponent(requestId)}/initiate`, z.object({ data: z.object({ transactionId: z.string(), redirectUrl: z.string().url(), amount: z.string(), currency: z.string(), expiresAt: z.string().nullable().optional() }) }), { authenticated: true, method: "POST" })).data.data;

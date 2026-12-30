@@ -10,6 +10,7 @@ import {
   Recycle,
   Tags,
   Bot,
+  User,
   UserCog,
   type LucideIcon,
 } from "lucide-react";
@@ -82,12 +83,8 @@ export const workspaces: Record<WorkspaceRole, WorkspaceConfig> = {
         href: "/customer/payments",
         icon: CreditCard,
       },
-      {
-        label: "Recycling Summary",
-        href: "/customer/recycling",
-        icon: Recycle,
-      },
-      { label: "Waste Assistant", href: "/customer/assistant", icon: Bot },
+      { label: "Waste Assistant", href: "/dashboard/assistant", icon: Bot },
+      { label: "Profile", href: "/dashboard/profile", icon: User },
     ],
   },
 };
@@ -114,6 +111,7 @@ export function getWorkspaceLink(href: string) {
     "/customer/request-pickup": "/dashboard/request-pickup",
     "/customer/requests": "/dashboard/requests",
     "/customer/payments": "/dashboard/payments",
+    "/customer/assistant": "/dashboard/assistant",
   };
   return aliases[href] ?? href;
 }
@@ -121,7 +119,7 @@ export function getWorkspaceLink(href: string) {
 export function getWorkspaceSections(role: WorkspaceRole) {
   const { basePath, items } = workspaces[role];
   return items
-    .filter((item) => item.href !== basePath)
+    .filter((item) => item.href.startsWith(`${basePath}/`))
     .map((item) => ({ section: item.href.slice(basePath.length + 1) }));
 }
 
