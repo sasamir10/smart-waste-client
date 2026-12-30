@@ -27,6 +27,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmAction, Pagination, ResultState } from "./common";
 import { OperatorPicker } from "./operators";
+import { RecyclingSummaryList } from "@/components/shared/recycling-summary-list";
 
 async function loadAreas(signal: AbortSignal) {
   const items: { id: string; name: string }[] = [];
@@ -398,6 +399,10 @@ export function AdminRequestDetail({ id }: { id: string }) {
                 Estimated fee · BDT {request.estimatedFee}
               </p>
             </section>
+            <RecyclingSummaryList
+              records={request.recyclingRecords}
+              categories={request.categories}
+            />
             <section className="space-y-3 rounded-xl border bg-card p-5">
               <h2 className="text-xl font-semibold">Status history</h2>
               {request.statusHistory.map((entry, i) => (

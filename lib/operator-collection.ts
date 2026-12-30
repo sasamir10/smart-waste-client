@@ -6,6 +6,29 @@ export function validActualWeights(values: string[]): boolean {
   );
 }
 
+export function toGrams(value: string): bigint | null {
+  const trimmed = value.trim();
+  if (!/^\d+(?:\.\d{1,3})?$/.test(trimmed)) return null;
+  const [whole, fraction = ""] = trimmed.split(".");
+  return BigInt(whole) * BigInt(1000) + BigInt(fraction.padEnd(3, "0"));
+}
+
+export function reconcilesInGrams(
+  actualKg: string,
+  recyclableKg: string,
+  nonRecyclableKg: string,
+): boolean {
+  const actual = toGrams(actualKg);
+  const recyclable = toGrams(recyclableKg);
+  const nonRecyclable = toGrams(nonRecyclableKg);
+  return (
+    actual !== null &&
+    recyclable !== null &&
+    nonRecyclable !== null &&
+    recyclable + nonRecyclable === actual
+  );
+}
+
 export function dhakaDateTime(now: Date): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Dhaka",

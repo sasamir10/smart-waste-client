@@ -23,6 +23,26 @@ const category = z.object({
   actualKg: decimal.nullish(),
   description: z.string().nullish(),
 });
+export const recyclingSummaryRecordSchema = z.object({
+  id: z.string(),
+  categoryId: z.string(),
+  actualKg: decimal,
+  recyclableKg: decimal,
+  nonRecyclableKg: decimal,
+  status: z.enum(["PENDING", "PROCESSED"]),
+  centerId: z
+    .union([
+      z.string(),
+      z.object({ id: z.string(), name: z.string(), isActive: z.boolean() }),
+    ])
+    .nullable()
+    .optional(),
+  notes: z.string().nullable().optional(),
+  processedAt: z.string().nullable().optional(),
+});
+export type RecyclingSummaryRecord = z.infer<
+  typeof recyclingSummaryRecordSchema
+>;
 export const collectionRequestSchema = z.object({
   id: z.string(),
   version: z.number().int().nonnegative(),
@@ -35,6 +55,7 @@ export const collectionRequestSchema = z.object({
   finalFee: decimal.nullish(),
   areaId: z.string(),
   categories: z.array(category),
+  recyclingRecords: z.array(recyclingSummaryRecordSchema).optional(),
   pickup: z.object({
     address: z.string(),
     cityOrArea: z.string(),

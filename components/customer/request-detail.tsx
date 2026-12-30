@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { initiatePayment } from "@/lib/api/phase7";
 import { ImageUpload } from "@/components/shared/image-upload";
+import { RecyclingSummaryList } from "@/components/shared/recycling-summary-list";
 
 export function RequestDetail({ id }: { id: string }) {
   const load = useCallback(
@@ -143,6 +144,10 @@ export function RequestDetail({ id }: { id: string }) {
         <h2 className="text-xl font-semibold">Waste/request image</h2>
         <ImageUpload purpose="REQUEST_IMAGE" recordId={request.id} label="Upload request image" onUploaded={() => retry()} />
       </section>
+      <RecyclingSummaryList
+        records={request.recyclingRecords}
+        categories={request.categories}
+      />
       <section className="space-y-3 rounded-xl border bg-card p-5">
         <h2 className="text-xl font-semibold">Status timeline</h2>
         <ol className="space-y-3 border-l pl-4">

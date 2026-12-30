@@ -62,6 +62,7 @@ export const workspaces: Record<WorkspaceRole, WorkspaceConfig> = {
         icon: ClipboardList,
       },
       { label: "Schedule", href: "/operator/schedule", icon: CalendarDays },
+      { label: "Recycling", href: "/operator/recycling", icon: Recycle },
       { label: "Collection History", href: "/operator/history", icon: History },
     ],
   },
