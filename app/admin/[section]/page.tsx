@@ -6,6 +6,7 @@ import { getWorkspaceSections } from "@/lib/navigation/workspaces";
 import { RecyclingManager } from "@/components/admin/recycling-manager";
 import { AdminAnalytics } from "@/components/admin/analytics";
 import { Suspense } from "react";
+import { LoadingState } from "@/components/shared/loading-state";
 import {
   adminRequestFilterQuery,
   parseAdminRequestFilters,
@@ -43,7 +44,9 @@ export default async function AdminSection({
   if (section === "recycling") return <RecyclingManager />;
   if (section === "reports")
     return (
-      <Suspense fallback={<p role="status">Loading reporting…</p>}>
+      <Suspense
+        fallback={<LoadingState label="Loading reporting" variant="cards" />}
+      >
         <AdminAnalytics />
       </Suspense>
     );

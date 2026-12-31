@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { LoadingState } from "@/components/shared/loading-state";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -91,11 +92,7 @@ export function ResultState({
   children: ReactNode;
 }) {
   if (loading)
-    return (
-      <p role="status" className="rounded-xl border bg-muted p-5">
-        Loading…
-      </p>
-    );
+    return <LoadingState label="Loading workspace data" variant="table" />;
   if (error)
     return (
       <div role="alert" className="space-y-2 rounded-xl border p-4">

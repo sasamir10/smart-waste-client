@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 
 export const metadata: Metadata = {
-  title: "Operator Workspace | Smart Waste Platform",
+  title: "Operator Workspace | EcoLoop",
 };
 
 export default function WorkspaceLayout({

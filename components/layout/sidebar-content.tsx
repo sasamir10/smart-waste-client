@@ -24,10 +24,10 @@ export function SidebarContent({ role, onNavigate }: SidebarContentProps) {
         </span>
         <span className="min-w-0">
           <span className="block text-base font-semibold text-foreground">
-            Smart Waste
+            EcoLoop
           </span>
           <span className="block text-xs text-muted-foreground">
-            Collection platform
+            Collection &amp; recycling
           </span>
         </span>
       </Link>

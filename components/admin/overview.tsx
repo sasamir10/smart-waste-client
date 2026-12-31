@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import { LoadingState } from "@/components/shared/loading-state";
 import { AdminAnalytics } from "./analytics";
 import { getOverview } from "@/lib/api/admin";
 import { useResource } from "@/components/shared/use-resource";
@@ -81,7 +82,9 @@ export function AdminOverview() {
           </>
         )}
       </ResultState>
-      <Suspense fallback={<p role="status">Loading reporting…</p>}>
+      <Suspense
+        fallback={<LoadingState label="Loading reporting" variant="cards" />}
+      >
         <AdminAnalytics />
       </Suspense>
     </div>

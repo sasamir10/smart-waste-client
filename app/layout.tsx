@@ -3,8 +3,11 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-    title: "EcoLoop",
-    description: "Smart Waste Collection & Recycling Platform",
+    title: {
+        default: "EcoLoop",
+        template: "%s | EcoLoop",
+    },
+    description: "EcoLoop — Smart Waste Collection & Recycling Platform",
 };
 
 export default function RootLayout({

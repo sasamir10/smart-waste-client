@@ -3,7 +3,7 @@ import { ConnectionCheck } from "@/components/dev/connection-check";
 import { PageHeader } from "@/components/shared/page-header";
 
 export const metadata: Metadata = {
-  title: "Connection Check | Smart Waste Platform",
+  title: "Connection Check | EcoLoop",
 };
 
 export default function ConnectionCheckPage() {

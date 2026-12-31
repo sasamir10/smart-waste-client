@@ -9,7 +9,7 @@ import Link from "next/link";
 export default function HomePage() {
     return (
         <PublicShell>
-            <div className="mx-auto max-w-7xl space-y-16 px-5 py-10 sm:px-8 lg:py-16">
+            <div className="animate-ecoloop-enter mx-auto max-w-7xl space-y-16 px-5 py-10 sm:px-8 lg:py-16">
                 <section className="grid items-center gap-8 rounded-3xl border bg-card p-6 shadow-card sm:p-10 lg:grid-cols-2">
                     <div className="space-y-5">
                         <p className="text-xs font-semibold uppercase tracking-widest text-primary">
@@ -47,7 +47,7 @@ export default function HomePage() {
                             The platform
                         </p>
                         <h2 className="mt-2 text-2xl font-semibold tracking-tight">
-                            Why choose Smart Waste?
+                            Why choose EcoLoop?
                         </h2>
                     </div>
                     <div className="grid gap-4 md:grid-cols-3">

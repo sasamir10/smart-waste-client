@@ -4,16 +4,16 @@ import { CollectionProcess } from "@/components/public/process";
 export default function AboutPage() {
   return (
     <PublicShell>
-      <div className="mx-auto max-w-6xl space-y-12 px-5 py-12 sm:px-8">
-        <section className="space-y-4 rounded-2xl border bg-card p-6 sm:p-10">
+      <div className="animate-ecoloop-enter mx-auto max-w-6xl space-y-12 px-5 py-12 sm:px-8">
+        <section className="space-y-4 rounded-2xl border bg-card p-6 shadow-card sm:p-10">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-            About Smart Waste
+            About EcoLoop
           </p>
           <h1 className="text-4xl font-semibold tracking-tight">
             Making collection easier to follow
           </h1>
           <p className="max-w-3xl leading-relaxed text-muted-foreground">
-            Smart Waste connects households and businesses with a collection
+            EcoLoop connects households and businesses with a collection
             team. Its purpose is to make pickup requests clear and encourage
             responsible sorting and recycling.
           </p>

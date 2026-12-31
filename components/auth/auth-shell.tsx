@@ -39,7 +39,7 @@ export function AuthShell({ children }: AuthShellProps) {
 
         <div className="relative z-10 my-6 max-w-md space-y-4 lg:my-0">
           <p className="text-xs font-semibold tracking-[0.2em] text-[#a5e4b9] uppercase">
-            Smart Waste &amp; Recycling
+            EcoLoop Collection &amp; Recycling
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-[2.65rem] lg:leading-[1.12]">
             Cleaner cities start with smarter pickups.

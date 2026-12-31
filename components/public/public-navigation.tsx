@@ -7,6 +7,7 @@ import { Leaf, Menu } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { getCurrentProfile, type CurrentProfile } from "@/lib/api/auth";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const links = [
   { href: "/", label: "Home" },
@@ -71,7 +72,10 @@ export function PublicNavigation() {
     </Link>
   ));
   const actions = isPending ? (
-    <span className="text-sm text-muted-foreground">Loading…</span>
+    <Skeleton
+      aria-label="Checking session"
+      className="h-9 w-28 rounded-lg motion-reduce:animate-none"
+    />
   ) : session ? (
     <>
       <Link className="text-sm font-medium text-primary" href={dashboard}>
@@ -112,12 +116,15 @@ export function PublicNavigation() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-semibold tracking-tight"
+          className="flex items-center gap-2.5 rounded-sm font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <span
+            className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"
+            aria-hidden="true"
+          >
             <Leaf className="size-5" />
           </span>
-          <span>Smart Waste</span>
+          <span>EcoLoop</span>
         </Link>
         <nav
           aria-label="Main navigation"
