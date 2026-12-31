@@ -96,11 +96,19 @@ export type CollectionRequest = z.infer<typeof collectionRequestSchema>;
 export type RequestPage = z.infer<typeof pageSchema>;
 export type Area = z.infer<typeof areaSchema>;
 export type RequestStatus = CollectionRequest["requestStatus"];
+export type PickupImageReference = {
+  publicId: string;
+  url: string;
+  width?: number | null;
+  height?: number | null;
+};
+
 export type PickupInput = {
   categories: {
     categoryId: string;
     estimatedKg: string;
     description?: string;
+    image?: PickupImageReference;
   }[];
   areaId: string;
   pickup: {

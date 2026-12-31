@@ -48,8 +48,32 @@ export async function getPayments() {
 export async function initiatePayment(requestId: string) {
   return (await requestJson(`v1/me/payments/request/${encodeURIComponent(requestId)}/initiate`, z.object({ data: z.object({ transactionId: z.string(), redirectUrl: z.string().url(), amount: z.string(), currency: z.string(), expiresAt: z.string().nullable().optional() }) }), { authenticated: true, method: "POST" })).data.data;
 }
-export async function askAssistant(message: string) {
-  return (await requestJson("v1/assistant/waste", z.object({ data: z.object({ message: z.string(), model: z.string().optional() }) }), { authenticated: true, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message }) })).data.data;
+export type AssistantTurn = {
+  role: "user" | "model";
+  text: string;
+};
+
+export async function askAssistant(
+  message: string,
+  history: AssistantTurn[] = [],
+) {
+  return (
+    await requestJson(
+      "v1/assistant/waste",
+      z.object({
+        data: z.object({ message: z.string(), model: z.string().optional() }),
+      }),
+      {
+        authenticated: true,
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          ...(history.length > 0 ? { history: history.slice(-10) } : {}),
+        }),
+      },
+    )
+  ).data.data;
 }
 
 export const recyclingRecordSchema = z.object({

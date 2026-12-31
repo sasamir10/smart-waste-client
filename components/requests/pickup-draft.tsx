@@ -18,7 +18,9 @@ import {
   getAreas,
   type Area,
   type CollectionRequest,
+  type PickupImageReference,
 } from "@/lib/api/customer";
+import { ImageUpload } from "@/components/shared/image-upload";
 import type { Category } from "@/lib/api/categories";
 import {
   pendingSubmission,
@@ -34,7 +36,12 @@ import {
   type PickupSlot,
 } from "@/lib/pickup-draft";
 
-type Selection = { category: Category; kg: string; description: string };
+type Selection = {
+  category: Category;
+  kg: string;
+  description: string;
+  image?: PickupImageReference;
+};
 
 export function PickupDraft() {
   const [page, setPage] = useState(1);
@@ -134,10 +141,11 @@ export function PickupDraft() {
     setErrors([]);
     try {
       const result = await createRequest({
-        categories: items.map(({ category, kg, description }) => ({
+        categories: items.map(({ category, kg, description, image }) => ({
           categoryId: category.id,
           estimatedKg: kg,
           ...(description.trim() ? { description: description.trim() } : {}),
+          ...(image ? { image } : {}),
         })),
         areaId,
         pickup: {
@@ -226,7 +234,7 @@ export function PickupDraft() {
           <CardContent className="space-y-5 pt-5">
             <h2 className="text-xl font-semibold">Review request</h2>
             <div className="space-y-3">
-              {items.map(({ category, kg, description }) => (
+              {items.map(({ category, kg, description, image }) => (
                 <div
                   key={category.id}
                   className="flex flex-wrap justify-between gap-2 border-b pb-3"
@@ -237,6 +245,11 @@ export function PickupDraft() {
                       {kg} kg · BDT {category.pricePerKg} / kg
                     </p>
                     {description && <p className="text-sm">{description}</p>}
+                    {image && (
+                      <p className="text-xs text-muted-foreground">
+                        Waste image attached
+                      </p>
+                    )}
                   </div>
                   <span className="text-sm">
                     BDT {previewEstimate([{ kg, price: category.pricePerKg }])}
@@ -348,7 +361,7 @@ export function PickupDraft() {
                   </Button>
                 </div>
               )}
-              {items.map(({ category, kg, description }) => (
+              {items.map(({ category, kg, description, image }) => (
                 <div
                   key={category.id}
                   className="space-y-3 rounded-xl bg-muted p-4"
@@ -394,6 +407,43 @@ export function PickupDraft() {
                       }));
                     }}
                   />
+                  <div className="space-y-2">
+                    <Label>Waste image (optional)</Label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <ImageUpload
+                        purpose="REQUEST_IMAGE"
+                        label={
+                          image ? "Replace waste image" : "Upload waste image"
+                        }
+                        onUploaded={(reference) => {
+                          setSelected((current) => ({
+                            ...current,
+                            [category.id]: {
+                              ...current[category.id],
+                              image: reference,
+                            },
+                          }));
+                        }}
+                      />
+                      {image && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            setSelected((current) => ({
+                              ...current,
+                              [category.id]: {
+                                ...current[category.id],
+                                image: undefined,
+                              },
+                            }));
+                          }}
+                        >
+                          Remove image
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               ))}
               <p className="font-medium">
