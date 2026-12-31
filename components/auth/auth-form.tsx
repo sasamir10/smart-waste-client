@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api/client";
 import { createCustomerProfile, getCurrentProfile } from "@/lib/api/auth";
-import { authClient } from "@/lib/auth-client";
+import { authClient, refreshClientSession } from "@/lib/auth-client";
 import {
   completeProfilePath,
   dashboardForRole,
@@ -130,6 +130,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           return;
         }
         await createCustomerProfile(normalizedPhone);
+        await refreshClientSession();
         router.replace("/dashboard");
       } else {
         const result = await authClient.signIn.email({
@@ -140,6 +141,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           setErrorMessage("Sign-in failed. Check your credentials and retry.");
           return;
         }
+        await refreshClientSession();
         await continueToWorkspace();
       }
     } catch (error) {

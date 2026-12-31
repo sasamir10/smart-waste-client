@@ -97,16 +97,52 @@ test("WorkspaceGuard decisions keep ADMIN authenticated during transient failure
   });
   assert.equal(sessionTransient?.type, "error");
 
-  // 4. Genuinely expired or missing session (no error, or 401) redirects to login
+  // 4. First-mount null session triggers a recheck before redirecting, preventing first-login race
+  const initialNullSession = decideSessionState({
+    session: null,
+    sessionError: null,
+    pathname: "/operator/dashboard",
+    hasRechecked: false,
+  });
+  assert.deepEqual(initialNullSession, { type: "recheck" });
+
+  // Once recheck completes and session is still missing, redirect to login
   const missingSession = decideSessionState({
     session: null,
     sessionError: null,
     pathname: path,
+    hasRechecked: true,
   });
   assert.deepEqual(missingSession, {
     type: "redirect",
     to: "/login?returnTo=%2Fadmin%2Fdashboard",
   });
+
+  // Once recheck hydrates Operator session, Operator reaches /operator/dashboard on first attempt
+  assert.equal(
+    decideSessionState({
+      session: { user: { id: "op-1" } },
+      sessionError: null,
+      pathname: "/operator/dashboard",
+      hasRechecked: false,
+    }),
+    null,
+  );
+  assert.deepEqual(
+    decideProfileSuccess(
+      {
+        id: "op-profile-1",
+        name: "Operator",
+        email: "op@ecoloop.test",
+        phone: "+8801711111111",
+        role: "OPERATOR",
+        isActive: true,
+      },
+      "operator",
+      "/operator/dashboard",
+    ),
+    { type: "ready" },
+  );
 
   // 5 & 6. Role redirects remain accurate for ADMIN, OPERATOR, CUSTOMER
   const adminProfile = {

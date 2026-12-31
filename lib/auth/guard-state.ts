@@ -48,6 +48,7 @@ export function isDefinitiveUnauthenticatedError(error: unknown): boolean {
 
 export type GuardDecision =
   | { type: "ready" }
+  | { type: "recheck" }
   | { type: "redirect"; to: string }
   | { type: "error"; message: string };
 
@@ -55,6 +56,7 @@ export function decideSessionState(options: {
   session: { user: { id: string } } | null | undefined;
   sessionError: unknown;
   pathname: string;
+  hasRechecked?: boolean;
 }): GuardDecision | null {
   if (options.session) return null;
   if (options.sessionError && isTransientAuthError(options.sessionError)) {
@@ -63,6 +65,9 @@ export function decideSessionState(options: {
       message:
         "Authentication service is temporarily unavailable. Please retry.",
     };
+  }
+  if (options.hasRechecked === false) {
+    return { type: "recheck" };
   }
   return {
     type: "redirect",

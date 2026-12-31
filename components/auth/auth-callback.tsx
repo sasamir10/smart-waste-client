@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { getCurrentProfile } from "@/lib/api/auth";
-import { authClient } from "@/lib/auth-client";
+import { authClient, refreshClientSession } from "@/lib/auth-client";
 import {
   completeProfilePath,
   dashboardForRole,
@@ -36,6 +36,7 @@ export function AuthCallback() {
           router.replace("/login");
           return;
         }
+        await refreshClientSession();
         try {
           const profile = await getCurrentProfile(controller.signal);
           if (needsCustomerProfileCompletion(profile)) {

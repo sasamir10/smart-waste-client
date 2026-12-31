@@ -9,3 +9,11 @@ export const authClient = createAuthClient({
   fetchOptions: { credentials: "include" },
   plugins: [jwtClient()],
 });
+
+export async function refreshClientSession() {
+  try {
+    await authClient.$store.atoms.session.get().refetch();
+  } catch {
+    // WorkspaceGuard revalidates on mount if the background refresh fails.
+  }
+}
