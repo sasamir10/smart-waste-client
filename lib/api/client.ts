@@ -1,20 +1,13 @@
 import { z } from "zod";
 import { authClient } from "@/lib/auth-client";
 import { getApiBaseUrl } from "@/lib/env";
+import {
+  ApiError,
+  classifyTokenFailure,
+  fetchBearerToken,
+} from "@/lib/api/errors";
 
-type ApiErrorKind = "configuration" | "network" | "http" | "invalid-response";
-
-export class ApiError extends Error {
-  constructor(
-    public readonly kind: ApiErrorKind,
-    message: string,
-    public readonly status?: number,
-    public readonly code?: string,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
+export { ApiError, classifyTokenFailure, fetchBearerToken };
 
 const errorResponseSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),
@@ -41,16 +34,8 @@ export async function requestJson<T>(
   const { acceptedStatuses = [], authenticated = false, ...init } = options;
   const headers = new Headers(init.headers);
   if (authenticated) {
-    const tokenResult = await authClient.token();
-    if (tokenResult.error || !tokenResult.data?.token) {
-      throw new ApiError(
-        "http",
-        "Sign in to continue.",
-        401,
-        "AUTHENTICATION_REQUIRED",
-      );
-    }
-    headers.set("Authorization", `Bearer ${tokenResult.data.token}`);
+    const token = await fetchBearerToken(() => authClient.token());
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   let response: Response;

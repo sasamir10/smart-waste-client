@@ -24,13 +24,19 @@ export function PublicNavigation() {
   const identity = session?.user.id;
   useEffect(() => {
     if (!identity) return;
+    let cancelled = false;
     const controller = new AbortController();
     getCurrentProfile(controller.signal)
-      .then(setProfile)
+      .then((result) => {
+        if (!cancelled && !controller.signal.aborted) setProfile(result);
+      })
       .catch(() => {
-        if (!controller.signal.aborted) setProfile(null);
+        // Keep existing profile state on transient errors; signOut clears it.
       });
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, [identity]);
 
   const dashboard =
