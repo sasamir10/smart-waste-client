@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { requestJson } from "@/lib/api/client";
+import {
+  prepareAssistantHistory,
+  type AssistantTurn,
+} from "@/lib/assistant-history";
+
+export type { AssistantTurn };
 
 const meta = z.object({ page: z.number(), limit: z.number(), total: z.number(), totalPages: z.number() });
 export const notificationSchema = z.object({
@@ -48,15 +54,11 @@ export async function getPayments() {
 export async function initiatePayment(requestId: string) {
   return (await requestJson(`v1/me/payments/request/${encodeURIComponent(requestId)}/initiate`, z.object({ data: z.object({ transactionId: z.string(), redirectUrl: z.string().url(), amount: z.string(), currency: z.string(), expiresAt: z.string().nullable().optional() }) }), { authenticated: true, method: "POST" })).data.data;
 }
-export type AssistantTurn = {
-  role: "user" | "model";
-  text: string;
-};
-
 export async function askAssistant(
   message: string,
   history: AssistantTurn[] = [],
 ) {
+  const boundedHistory = prepareAssistantHistory(history);
   return (
     await requestJson(
       "v1/assistant/waste",
@@ -69,7 +71,7 @@ export async function askAssistant(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message,
-          ...(history.length > 0 ? { history: history.slice(-10) } : {}),
+          ...(boundedHistory.length > 0 ? { history: boundedHistory } : {}),
         }),
       },
     )

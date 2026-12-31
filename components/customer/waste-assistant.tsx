@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { askAssistant, type AssistantTurn } from "@/lib/api/phase7";
+import { prepareAssistantHistory } from "@/lib/assistant-history";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,9 +20,7 @@ export function WasteAssistant() {
     if (trimmed.length < 3 || loading) return;
     setLoading(true);
     setError("");
-    const historySnapshot = messages
-      .slice(-10)
-      .map(({ role, text }) => ({ role, text }));
+    const historySnapshot = prepareAssistantHistory(messages);
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       role: "user",

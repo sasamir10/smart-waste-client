@@ -12,6 +12,12 @@ import {
   formatPaymentMethod,
   getPaymentRequestReference,
 } from "../lib/customer-payments.ts";
+import {
+  MAX_ASSISTANT_HISTORY_ENTRY_CHARS,
+  MAX_ASSISTANT_HISTORY_TURNS,
+  MAX_ASSISTANT_TOTAL_HISTORY_CHARS,
+  prepareAssistantHistory,
+} from "../lib/assistant-history.ts";
 
 test("customer sidebar links resolve to valid dashboard routes including assistant and profile", () => {
   const resolved = workspaces.customer.items.map((item) => ({
@@ -131,4 +137,34 @@ test("buildRecyclingSummaryItems maps empty and populated recycling records", ()
       notes: "Sorted clean PET",
     },
   ]);
+});
+
+test("prepareAssistantHistory preserves long assistant turns and bounds count and total characters", () => {
+  const longReply = "Rinse plastic bottles. ".repeat(70);
+  assert.ok(longReply.length > 1000);
+  const preserved = prepareAssistantHistory([
+    { role: "user", text: "How to recycle?" },
+    { role: "model", text: longReply },
+  ]);
+  assert.equal(preserved.length, 2);
+  assert.equal(preserved[1].text, longReply.trim());
+
+  const manyTurns = Array.from({ length: 14 }, (_, i) => ({
+    role: (i % 2 === 0 ? "user" : "model"),
+    text: `turn-${i}`,
+  }));
+  const boundedCount = prepareAssistantHistory(manyTurns);
+  assert.equal(boundedCount.length, MAX_ASSISTANT_HISTORY_TURNS);
+  assert.equal(boundedCount[0].text, "turn-4");
+
+  const oversizedTurns = [
+    { role: "model", text: "a".repeat(MAX_ASSISTANT_HISTORY_ENTRY_CHARS + 500) },
+    { role: "model", text: "b".repeat(4000) },
+    { role: "model", text: "c".repeat(4000) },
+    { role: "model", text: "d".repeat(4000) },
+  ];
+  const boundedChars = prepareAssistantHistory(oversizedTurns);
+  const totalChars = boundedChars.reduce((s, t) => s + t.text.length, 0);
+  assert.ok(totalChars <= MAX_ASSISTANT_TOTAL_HISTORY_CHARS);
+  assert.equal(boundedChars.length, 3);
 });
