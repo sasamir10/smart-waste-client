@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { normalizeCustomerPhone } from "@/lib/customer-profile";
 import { ImageUpload } from "@/components/shared/image-upload";
+import { AccountSecurityCard } from "@/components/auth/account-security-card";
 
 export function CustomerProfile() {
   const { data, error, loading, retry } = useResource(getCurrentProfile);
@@ -38,6 +39,7 @@ export function CustomerProfile() {
           retry();
         }}
       />
+      <AccountSecurityCard />
     </div>
   );
 }

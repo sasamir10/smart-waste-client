@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ChevronRight, LogOut, UserRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -48,7 +49,11 @@ export function WorkspaceHeader({ role }: { role: WorkspaceRole }) {
         )}
         <Badge variant="secondary">{workspace.label}</Badge>
         <NotificationBell />
-        <div className="flex items-center gap-2 border-l pl-3">
+        <Link
+          href={role === "customer" ? "/dashboard/profile" : "/profile"}
+          aria-label="Account profile and security"
+          className="flex items-center gap-2 rounded-md border-l pl-3 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <span
             className="flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground"
             aria-hidden="true"
@@ -58,7 +63,7 @@ export function WorkspaceHeader({ role }: { role: WorkspaceRole }) {
           <span className="hidden text-sm font-medium text-muted-foreground xl:inline">
             {session?.user.name ?? "Signed in"}
           </span>
-        </div>
+        </Link>
         <Button
           aria-label="Sign out"
           onClick={async () => {
