@@ -134,11 +134,29 @@ export function AuthForm({ mode }: AuthFormProps) {
         router.replace("/dashboard");
       } else {
         const result = await authClient.signIn.email({
-          email: email.trim(),
+          email: email.trim().toLowerCase(),
           password,
         });
         if (result.error) {
-          setErrorMessage("Sign-in failed. Check your credentials and retry.");
+          const status = result.error.status;
+          if (status === 429) {
+            setErrorMessage(
+              "Too many sign-in attempts. Please wait a minute and try again.",
+            );
+          } else if (status === 403) {
+            setErrorMessage(
+              result.error.message ||
+                "Your account cannot sign in with email and password yet.",
+            );
+          } else if (typeof status === "number" && status >= 500) {
+            setErrorMessage(
+              "The sign-in service is temporarily unavailable. Please try again.",
+            );
+          } else {
+            setErrorMessage(
+              "Sign-in failed. Check your credentials and retry.",
+            );
+          }
           return;
         }
         await refreshClientSession();
