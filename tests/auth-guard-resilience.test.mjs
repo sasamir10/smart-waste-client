@@ -12,6 +12,8 @@ import {
   isDefinitiveUnauthenticatedError,
   isTransientAuthError,
 } from "../lib/auth/guard-state.ts";
+import { getApiBaseUrl, getAuthBaseUrl } from "../lib/env.ts";
+import { resolveBackendOrigin } from "../next.config.ts";
 
 test("classifyTokenFailure distinguishes genuine 401/403 from transient 5xx, 429, and network errors", () => {
   const unauth401 = classifyTokenFailure({ status: 401, message: "Unauthorized" });
@@ -191,5 +193,23 @@ test("WorkspaceGuard decisions keep ADMIN authenticated during transient failure
       path,
     ),
     { type: "redirect", to: "/login?returnTo=%2Fadmin%2Fdashboard" },
+  );
+});
+
+test("client API and proxy configuration enforce same-origin routing and safe backend targets", () => {
+  assert.equal(getApiBaseUrl(), "/api");
+  assert.equal(getAuthBaseUrl(), "http://localhost:3000");
+
+  assert.equal(
+    resolveBackendOrigin("https://smart-waste-server-mu5n.onrender.com", undefined),
+    "https://smart-waste-server-mu5n.onrender.com",
+  );
+  assert.equal(
+    resolveBackendOrigin(undefined, "https://smart-waste-server-mu5n.onrender.com/api"),
+    "https://smart-waste-server-mu5n.onrender.com",
+  );
+  assert.equal(
+    resolveBackendOrigin("javascript:alert(1)", "/api"),
+    "http://localhost:5000",
   );
 });
